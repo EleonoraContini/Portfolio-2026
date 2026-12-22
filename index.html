@@ -1029,6 +1029,95 @@ body.view-cs1 .cs-end[data-for="cs1Page"],body.view-cs3 .cs-end[data-for="cs3Pag
 }
 </style>
 <style>
+/* works: 2 per row, smaller square cards with air around them, right column staggered down */
+@media(min-width:900px){
+  #works .grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,3vw,48px);row-gap:clamp(24px,3vw,44px);align-items:start}
+  #works .card{width:94%}
+  #works .card:nth-child(odd){justify-self:start}
+  #works .card:nth-child(even){justify-self:end;margin-top:clamp(40px,5vw,90px)}
+  #works .card h3{font-size:clamp(22px,1.9vw,32px)}
+}
+</style>
+<style>
+/* desktop: glass frames stay full width; their content takes 3/4 of the window, centred */
+@media(min-width:1200px){
+  body .frame>section,body .home-group>section,body .cs-end-frame{padding-left:max(var(--pad),calc((100% - 75vw)/2));padding-right:max(var(--pad),calc((100% - 75vw)/2))}
+  body .hero .top{left:max(var(--pad),calc((100% - 75vw)/2));right:max(var(--pad),calc((100% - 75vw)/2))}
+  body .hero h1{font-size:clamp(72px,10.2vw,235px);width:min(900px,100%)!important;max-width:100%}
+  .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stat-n{font-size:clamp(64px,6.6vw,150px)}
+}
+</style>
+<style>
+/* gallery arrows: solid enough to read on top of the colourful background */
+.car-btn{background:rgba(255,255,255,.94)!important;border:1px solid rgba(20,18,30,.16)!important;box-shadow:0 8px 22px rgba(20,18,30,.18),inset 0 1px 0 #fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.car-btn svg{stroke:var(--ink)!important}
+.car-nav{position:relative;z-index:3}
+@media(max-width:600px){.car-btn{width:48px;height:48px}}
+</style>
+<style>
+/* services: pink icons instead of numbers */
+.services li{align-items:center}
+.services .svc-i{flex:none;width:clamp(26px,2.2vw,34px);height:clamp(26px,2.2vw,34px);fill:none;stroke:#ff1f9c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<style>
+/* strengths: small pink icons instead of numbers */
+.a-card .a-ic{display:block;width:clamp(26px,2.2vw,34px);height:clamp(26px,2.2vw,34px);fill:none;stroke:#ff1f9c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:clamp(10px,1.2vw,16px)}
+</style>
+<style>
+/* experience block: no outer frame, content sits on the page like the other blocks */
+.a-dark{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}
+.a-dark::before{display:none!important}
+</style>
+<style>
+/* galleries and sliding strips: no background frame */
+.gal.pane,.marquee.pane{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gal.pane::before,.marquee.pane::before{display:none!important}
+.gal.pane{padding-left:0;padding-right:0}
+</style>
+<style>
+/* rotating frames: hairline progress under the label; tap the frame to pause */
+.a-curious{cursor:pointer}
+.a-cur-progress{position:absolute;left:clamp(20px,2.4vw,32px);right:clamp(20px,2.4vw,32px);bottom:12px;height:2px;margin:0;border-radius:2px;background:rgba(20,18,30,.10);overflow:hidden}
+.a-curious{padding-bottom:calc(18px + 10px)!important}
+.a-cur-progress span{position:absolute;inset:0;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,#ff1f9c,#7a3dff);border-radius:2px}
+.a-cur-progress.tick span{animation:aCurBar 2.6s linear forwards}
+@keyframes aCurBar{to{transform:scaleX(1)}}
+.a-curious.is-paused .a-cur-progress span{animation:none;transform:scaleX(0)}
+/* the pause/play toggle stays for keyboard and screen readers, but is not drawn */
+.a-cur-auto{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);border:0;white-space:nowrap}
+.a-curious:has(.a-cur-auto:focus-visible){box-shadow:var(--glass-shadow),inset 0 0 0 1px #ff1f9c}
+@media(prefers-reduced-motion:reduce){.a-cur-progress.tick span{animation:none}}
+</style>
+<style>
+/* works: the whole card is square; the picture fills whatever space the title leaves */
+#works .card{aspect-ratio:1/1;display:flex;flex-direction:column}
+#works .card .thumb{aspect-ratio:auto!important;flex:1 1 0;min-height:0}
+#works .card h3,#works .card p{flex:none}
+#works .card h3{min-height:3.15em;margin-top:10px!important}
+@media(max-width:899px){#works .card h3{min-height:3.3em}}
+@media(min-width:1200px){#works .card h3{min-height:2.3em}}
+#works .card p{margin-top:4px!important;padding-top:0!important}
+</style>
+<style>
+/* overview label sits above both overview frames */
+.cs-ov-label{margin-top:clamp(42px,6vw,84px)}
+</style>
+<style>
+/* overview: side-by-side frames share the same height */
+.cs-overview{align-items:stretch!important}
+.cs-overview>.cs-ov-main,.cs-overview>.cs-meta{align-self:stretch;height:auto}
+</style>
+<style>
+/* example briefs: light glass card holding a white prompt bubble with a send button */
+.ai-brief{background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.34))!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:var(--glass-shadow),var(--glass-hi)!important;align-items:stretch!important;text-align:left!important}
+.ai-brief .ab-in{width:100%!important;align-items:stretch!important;gap:10px!important}
+.ai-brief figcaption{color:var(--ink)!important;font-weight:600;justify-content:flex-start!important;margin:0!important;padding-left:2px}
+.ai-brief figcaption .hi{color:#ff1f9c!important}
+.ai-brief blockquote{position:relative;text-align:left;background:#fff;color:var(--ink);padding:14px 16px 50px;border-radius:20px 20px 20px 6px;border:1px solid rgba(20,18,30,.10);box-shadow:0 8px 20px rgba(20,18,30,.08);font-size:14px!important;line-height:1.5!important}
+.ai-brief blockquote::after{content:"";position:absolute;right:12px;bottom:12px;width:30px;height:30px;border-radius:50%;background:var(--ink) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5M5.5 11.5L12 5l6.5 6.5'/></svg>") center/16px no-repeat}
+</style>
+<style>
 .cs-shot video,.cs-video video{display:block;width:100%;height:100%;object-fit:contain;background:transparent}
 video.phone-rec{border-radius:16% / 7.85%}
 </style>
@@ -1170,9 +1259,9 @@ video.phone-rec{border-radius:16% / 7.85%}
   <div class="a-block">
     <div class="label"><span>02</span><span>Strengths</span><span>What I bring</span></div>
     <div class="a-cards">
-      <div class="a-card pane"><span class="a-num">01</span><h2>Business-led &amp; user-centered</h2><p>Translating user research into business-moving design decisions</p></div>
-      <div class="a-card pane"><span class="a-num">02</span><h2>UI &amp; design systems specialist</h2><p>Leading scalable UI architecture through governance and system thinking</p></div>
-      <div class="a-card pane"><span class="a-num">03</span><h2>Healthtech &amp; multilingual UX</h2><p>Aligning health innovation with inclusive, cross-cultural UX strategy</p></div>
+      <div class="a-card pane"><svg class="a-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/><path d="M12 12l7-7M16.5 5h2.5v2.5"/></svg><h2>Business-led &amp; user-centered</h2><p>Translating user research into business-moving design decisions</p></div>
+      <div class="a-card pane"><svg class="a-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l8.5 4.3L12 12 3.5 7.8z"/><path d="M3.5 12.2L12 16.4l8.5-4.2"/><path d="M3.5 16.4L12 20.6l8.5-4.2"/></svg><h2>UI &amp; design systems specialist</h2><p>Leading scalable UI architecture through governance and system thinking</p></div>
+      <div class="a-card pane"><svg class="a-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg><h2>Healthtech &amp; multilingual UX</h2><p>Aligning health innovation with inclusive, cross-cultural UX strategy</p></div>
     </div>
   </div>
 
@@ -1280,9 +1369,9 @@ video.phone-rec{border-radius:16% / 7.85%}
     <figure class="cs-ph cs-shot" style="aspect-ratio:780/492"><img src="assets/img/app-store-review-five-stars-recommended.webp" width="780" height="492" alt="App Store review: five stars, recommended by a doctor and helpful to find focus among feelings and thoughts" loading="lazy" decoding="async"></figure>
   </div>
 
+  <div class="label cs-ov-label"><span>01</span><span>Overview</span><span>Home screen</span></div>
   <div class="cs-overview">
     <div class="cs-ov-main pane">
-      <div class="label"><span>01</span><span>Overview</span><span>Home screen</span></div>
       <p class="cs-lede">Redesign of the home screen of the MindDoc iOS and Android.</p>
       <div class="cs-point"><h4><svg class="hi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .75a8.25 8.25 0 0 0-4.135 15.39c.686.398 1.115 1.008 1.134 1.623a.75.75 0 0 0 .577.706c.352.083.71.148 1.074.195.323.041.6-.218.6-.544v-4.661a6.714 6.714 0 0 1-.937-.171.75.75 0 1 1 .374-1.453 5.261 5.261 0 0 0 2.626 0 .75.75 0 1 1 .374 1.452 6.712 6.712 0 0 1-.937.172v4.66c0 .327.277.586.6.545.364-.047.722-.112 1.074-.195a.75.75 0 0 0 .577-.706c.02-.615.448-1.225 1.134-1.623A8.25 8.25 0 0 0 12 .75Z"/><path fill-rule="evenodd" d="M9.013 19.9a.75.75 0 0 1 .877-.597 11.319 11.319 0 0 0 4.22 0 .75.75 0 1 1 .28 1.473 12.819 12.819 0 0 1-4.78 0 .75.75 0 0 1-.597-.876ZM9.754 22.344a.75.75 0 0 1 .824-.668 13.682 13.682 0 0 0 2.844 0 .75.75 0 1 1 .156 1.492 15.156 15.156 0 0 1-3.156 0 .75.75 0 0 1-.668-.824Z" clip-rule="evenodd"/></svg>Why?</h4><p>Previous testing revealed that users expected a more intuitive, supportive and dynamic experience.</p></div>
       <div class="cs-point"><h4><svg class="hi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 2.25a.75.75 0 0 1 .75.75v.54l1.838-.46a9.75 9.75 0 0 1 6.725.738l.108.054A8.25 8.25 0 0 0 18 4.524l3.11-.732a.75.75 0 0 1 .917.81 47.784 47.784 0 0 0 .005 10.337.75.75 0 0 1-.574.812l-3.114.733a9.75 9.75 0 0 1-6.594-.77l-.108-.054a8.25 8.25 0 0 0-5.69-.625l-2.202.55V21a.75.75 0 0 1-1.5 0V3A.75.75 0 0 1 3 2.25Z" clip-rule="evenodd"/></svg>Goal:</h4><p>The redesign aimed to simplify navigation, reduce confusion and create a more motivating daily experience.</p></div>
@@ -1396,9 +1485,9 @@ video.phone-rec{border-radius:16% / 7.85%}
     </div>
     <figure class="cs-ph cs-shot" style="aspect-ratio:1000/867;width:66.667%;justify-self:center;align-self:center;margin-inline:auto"><img src="assets/img/illustration-of-a-woman-hugging-her.webp" width="1000" height="867" alt="Illustration of a woman hugging her own reflection in a mirror" loading="lazy" decoding="async"></figure>
   </div>
+  <div class="label cs-ov-label"><span>01</span><span>Overview</span><span>Onboarding</span></div>
   <div class="cs-overview">
     <div class="cs-ov-main pane">
-      <div class="label"><span>01</span><span>Overview</span><span>Onboarding</span></div>
       <p class="cs-lede">AI-powered course recommendations in the onboarding for the MindDoc iOS and Android apps.</p>
       <div class="cs-point"><h4><svg class="hi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .75a8.25 8.25 0 0 0-4.135 15.39c.686.398 1.115 1.008 1.134 1.623a.75.75 0 0 0 .577.706c.352.083.71.148 1.074.195.323.041.6-.218.6-.544v-4.661a6.714 6.714 0 0 1-.937-.171.75.75 0 1 1 .374-1.453 5.261 5.261 0 0 0 2.626 0 .75.75 0 1 1 .374 1.452 6.712 6.712 0 0 1-.937.172v4.66c0 .327.277.586.6.545.364-.047.722-.112 1.074-.195a.75.75 0 0 0 .577-.706c.02-.615.448-1.225 1.134-1.623A8.25 8.25 0 0 0 12 .75Z"/><path fill-rule="evenodd" d="M9.013 19.9a.75.75 0 0 1 .877-.597 11.319 11.319 0 0 0 4.22 0 .75.75 0 1 1 .28 1.473 12.819 12.819 0 0 1-4.78 0 .75.75 0 0 1-.597-.876ZM9.754 22.344a.75.75 0 0 1 .824-.668 13.682 13.682 0 0 0 2.844 0 .75.75 0 1 1 .156 1.492 15.156 15.156 0 0 1-3.156 0 .75.75 0 0 1-.668-.824Z" clip-rule="evenodd"/></svg>Why?</h4><p>Users expect experiences that feel relevant to their individual needs. This concept explores how AI can create more personalized content suggestions while introducing AI features in a controlled, low-risk context.</p></div><div class="cs-point"><h4><svg class="hi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 2.25a.75.75 0 0 1 .75.75v.54l1.838-.46a9.75 9.75 0 0 1 6.725.738l.108.054A8.25 8.25 0 0 0 18 4.524l3.11-.732a.75.75 0 0 1 .917.81 47.784 47.784 0 0 0 .005 10.337.75.75 0 0 1-.574.812l-3.114.733a9.75 9.75 0 0 1-6.594-.77l-.108-.054a8.25 8.25 0 0 0-5.69-.625l-2.202.55V21a.75.75 0 0 1-1.5 0V3A.75.75 0 0 1 3 2.25Z" clip-rule="evenodd"/></svg>Goal:</h4><ul class="cs-ul"><li>Increase users' sense of personalization</li><li>Improve post-onboarding engagement by recommending and enrolling users in a relevant course</li><li>Experiment with AI integration</li></ul></div><div class="cs-point"><h4>This case study covers:</h4><ol class="cs-ol"><li><strong>AI research</strong> – How the recommendation model works</li><li><strong>Onboarding flow</strong> – User journey and interaction design</li><li><strong>User control</strong> – Alternatives, validation and trust</li></ol></div>
     </div>
@@ -1473,16 +1562,15 @@ video.phone-rec{border-radius:16% / 7.85%}
       <ul class="cs-kpis"><li><span class="display">10</span> steps</li><li><span class="display">37</span> frames &amp; variants</li><li><span class="display">7</span> clinical rules</li><li><span class="display">5</span> new components</li></ul>
     </div>
   </div>
+  <div class="label cs-ov-label"><span>01</span><span>Overview</span><span>Therapy platform</span></div>
   <div class="cs-overview">
     <div class="cs-ov-main pane">
-      <div class="label"><span>01</span><span>Overview</span><span>Therapy platform</span></div>
       <p class="cs-lede">A long clinical form, turned into a guided, rule-aware flow with AI.</p>
       <div class="cs-point"><h4><svg class="hi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .75a8.25 8.25 0 0 0-4.135 15.39c.686.398 1.115 1.008 1.134 1.623a.75.75 0 0 0 .577.706c.352.083.71.148 1.074.195.323.041.6-.218.6-.544v-4.661a6.714 6.714 0 0 1-.937-.171.75.75 0 1 1 .374-1.453 5.261 5.261 0 0 0 2.626 0 .75.75 0 1 1 .374 1.452 6.712 6.712 0 0 1-.937.172v4.66c0 .327.277.586.6.545.364-.047.722-.112 1.074-.195a.75.75 0 0 0 .577-.706c.02-.615.448-1.225 1.134-1.623A8.25 8.25 0 0 0 12 .75Z"/><path fill-rule="evenodd" d="M9.013 19.9a.75.75 0 0 1 .877-.597 11.319 11.319 0 0 0 4.22 0 .75.75 0 1 1 .28 1.473 12.819 12.819 0 0 1-4.78 0 .75.75 0 0 1-.597-.876ZM9.754 22.344a.75.75 0 0 1 .824-.668 13.682 13.682 0 0 0 2.844 0 .75.75 0 1 1 .156 1.492 15.156 15.156 0 0 1-3.156 0 .75.75 0 0 1-.668-.824Z" clip-rule="evenodd"/></svg>Why?</h4><p>Some findings exclude a patient from online therapy, but therapists only saw these conflicts <strong class="hl">at the end of the form</strong>, and static screens couldn’t show the logic.</p></div><div class="cs-point"><h4><svg class="hi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 2.25a.75.75 0 0 1 .75.75v.54l1.838-.46a9.75 9.75 0 0 1 6.725.738l.108.054A8.25 8.25 0 0 0 18 4.524l3.11-.732a.75.75 0 0 1 .917.81 47.784 47.784 0 0 0 .005 10.337.75.75 0 0 1-.574.812l-3.114.733a9.75 9.75 0 0 1-6.594-.77l-.108-.054a8.25 8.25 0 0 0-5.69-.625l-2.202.55V21a.75.75 0 0 1-1.5 0V3A.75.75 0 0 1 3 2.25Z" clip-rule="evenodd"/></svg>Goal:</h4><ul class="cs-ul"><li>Flag contraindications as they’re entered</li><li>Test the logic before development</li></ul></div><div class="cs-point"><h4>This case study covers:</h4><ol class="cs-ol"><li><strong>Ground</strong> – Context for the AI</li><li><strong>Encode rules</strong> – Clinical logic</li><li><strong>Explore variants</strong> – Options vs. criteria</li><li><strong>Systematize</strong> – Components &amp; patterns</li></ol></div>
     </div>
     <dl class="cs-meta pane"><div><dt>Role</dt><dd>Senior Product Designer – end-to-end owner and AI workflow lead</dd></div><div><dt>Team</dt><dd>1 product manager - 2 therapists - 1 patient management - 1 team lead software engineer</dd></div><div><dt>Timeline</dt><dd>Dec 2026 (10 days)</dd></div><div><dt>Tools</dt><dd>Claude Design - Miro - Figma</dd></div></dl>
   </div>
   <div class="ai-loop pane">
-    <div class="label"><span>✦</span><span>How I worked with AI</span><span>Human × AI</span></div>
     <h2 class="display cs-h2">Designing with AI, not by AI</h2>
     <div class="loop-grid">
       <div class="loop-col"><div class="loop-viz" data-demo="loop" role="group" aria-label="Human and AI loop: choose a stage">
@@ -1656,9 +1744,9 @@ video.phone-rec{border-radius:16% / 7.85%}
     <h1 class="display" id="cs3Title" tabindex="-1" data-title="2"></h1>
     <p class="cs-sub" data-sub="2"></p>
   </div>
+  <div class="label cs-ov-label"><span>01</span><span>Overview</span><span>Design system</span></div>
   <div class="cs-overview">
     <div class="cs-ov-main pane">
-      <div class="label"><span>01</span><span>Overview</span><span>Design system</span></div>
       <p class="cs-lede">From Static UI Library to Scalable, Theme-Aware Design System</p>
       <div class="cs-point"><p>When I joined, the “UI library” consisted of a <strong class="hl">single Figma page</strong> containing all components.<br>It functioned more as a <strong class="hl">visual storage area</strong> than as a system.</p></div>
       <div class="cs-ov-img"><figure class="cs-ph cs-shot" style="aspect-ratio:2500/2226"><img src="assets/img/the-original-ui-library-an-illustration.webp" width="1400" height="1247" alt="The original UI library: an illustration of a designer working at a laptop" loading="lazy" decoding="async"></figure></div>
@@ -1775,10 +1863,10 @@ video.phone-rec{border-radius:16% / 7.85%}
 <section class="services" id="services">
   <div class="label"><span>03</span><span>Services</span><span>What I do</span></div>
   <ul>
-    <li>Product design <small>01</small></li>
-    <li>Design systems <small>02</small></li>
-    <li>AI process &amp; strategy <small>03</small></li>
-    <li>Team leadership <small>04</small></li>
+    <li>Product design <svg class="svc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 7-6.5 9.5h-1L5 10z"/><circle cx="12" cy="10.5" r="1.6"/><path d="M12 3v5.9M8.5 21h7"/></svg></li>
+    <li>Design systems <svg class="svc-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="3.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="3.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></li>
+    <li>AI process &amp; strategy <svg class="svc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.5l1.6 4.4 4.4 1.6-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z"/><path d="M17.5 13.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></li>
+    <li>Team leadership <svg class="svc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.4"/><path d="M16.2 14.3c2.6-.3 4.4 1.4 4.8 4.2"/></svg></li>
   </ul>
 </section>
 
@@ -2368,14 +2456,27 @@ function loopSlider(t,itemSel,buttons,speed,cloneInto){
 <script>
 document.querySelectorAll('.a-curious').forEach(function(box){(function(){
   var list=box.querySelector('.a-cur-list'),win=box.querySelector('.a-cur-window');
-  var items=list.children,n=items.length,i=0,timer=null,paused=false,visible=false;
+  var items=list.children,n=items.length,i=0,timer=null,paused=false,visible=false,hold=false;
   list.appendChild(items[0].cloneNode(true)); /* seamless loop */
+  /* autoplay control: ring fills while a phrase is shown; tap to pause / play */
+  var bar=document.createElement('div');bar.className='a-cur-progress';bar.setAttribute('aria-hidden','true');bar.innerHTML='<span></span>';
+  var lab=box.querySelector('.a-cur-label');if(lab)lab.insertAdjacentElement('afterend',bar);else box.insertBefore(bar,win);
+  var btn=document.createElement('button');btn.type='button';btn.className='a-cur-auto';
+  box.appendChild(btn);
+  function label(){btn.setAttribute('aria-pressed',paused?'true':'false');btn.setAttribute('aria-label',paused?'Play rotating text':'Pause rotating text');box.classList.toggle('is-paused',paused)}
+  function restartRing(){bar.classList.remove('tick');void bar.offsetWidth;if(timer)bar.classList.add('tick')}
   function step(){i++;list.style.transform='translateY(-'+list.children[i].offsetTop+'px)';
-    if(i===n){setTimeout(function(){list.style.transition='none';i=0;list.style.transform='translateY(0)';void list.offsetHeight;list.style.transition=''},650)}}
-  function run(){stop();if(!paused&&!hold&&visible&&!document.hidden)timer=setInterval(step,2600)}
+    if(i===n){setTimeout(function(){list.style.transition='none';i=0;list.style.transform='translateY(0)';void list.offsetHeight;list.style.transition=''},650)}
+    restartRing()}
+  function run(){stop();if(!paused&&!hold&&visible&&!document.hidden){timer=setInterval(step,2600)}restartRing()}
   function stop(){if(timer){clearInterval(timer);timer=null}}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){paused=true}
-  var hold=false;function hov(v){hold=v;if(v)stop();else run()}box.addEventListener('mouseenter',function(){hov(true)});box.addEventListener('mouseleave',function(){hov(false)});
+  label();
+  function toggle(){paused=!paused;label();run()}
+  btn.addEventListener('click',function(e){e.stopPropagation();toggle()});
+  box.addEventListener('click',toggle);
+  function hov(v){hold=v;run()}
+  box.addEventListener('mouseenter',function(){hov(true)});box.addEventListener('mouseleave',function(){hov(false)});
   if('IntersectionObserver' in window){new IntersectionObserver(function(es){visible=es[0].isIntersecting;run()}).observe(box)}else{visible=true;run()}
   document.addEventListener('visibilitychange',run);
   addEventListener('resize',function(){list.style.transition='none';list.style.transform='translateY(-'+list.children[i].offsetTop+'px)';void list.offsetHeight;list.style.transition=''});
