@@ -963,9 +963,7 @@ dialog.cdlg[open]{display:block;overflow:auto;overscroll-behavior:contain}
 /* no "Contact me" button while already on the Contact page */
 body.view-contact .head-actions .cta{display:none}
 
-/* buttons: no outer focus ring; the pill's own border turns pink instead */
-nav a:hover,nav a:focus-visible,.actions .sec:hover,.actions .sec:focus-visible,.a-sec:hover,.a-sec:focus-visible,.car-btn:hover,.car-btn:focus-visible,.cs-back:hover,.cs-back:focus-visible,.cs-steps a:hover,.cs-steps a:focus-visible,.cv-actions a:hover,.cv-actions button:hover,.cv-actions a:focus-visible,.cv-actions button:focus-visible,.cs-wip-link:hover,.cs-wip-link:focus-visible{outline:none!important;border-color:#ff1f9c!important;box-shadow:var(--glass-shadow),inset 0 0 0 1px #ff1f9c!important}
-.cta:hover,.cta:focus-visible,.a-cta:hover,.a-cta:focus-visible,.cform .send:hover,.cform .send:focus-visible{outline:none!important;border-color:#ff1f9c!important;box-shadow:0 16px 36px rgba(0,0,0,.35),inset 0 0 0 1px #ff1f9c!important}
+
 .cs-concl-grid.cs-concl-nofig{grid-template-columns:1fr}
 .cs-concl-nofig .cs-concl-text{max-width:none;width:100%}
 
@@ -1116,6 +1114,40 @@ body.view-cs1 .cs-end[data-for="cs1Page"],body.view-cs3 .cs-end[data-for="cs3Pag
 .ai-brief figcaption .hi{color:#ff1f9c!important}
 .ai-brief blockquote{position:relative;text-align:left;background:#fff;color:var(--ink);padding:14px 16px 50px;border-radius:20px 20px 20px 6px;border:1px solid rgba(20,18,30,.10);box-shadow:0 8px 20px rgba(20,18,30,.08);font-size:14px!important;line-height:1.5!important}
 .ai-brief blockquote::after{content:"";position:absolute;right:12px;bottom:12px;width:30px;height:30px;border-radius:50%;background:var(--ink) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5M5.5 11.5L12 5l6.5 6.5'/></svg>") center/16px no-repeat}
+</style>
+<style>
+/* ===== button system: one behaviour for every primary (black) and secondary (white) button ===== */
+.cta,.a-cta,.cform .send,.cv-actions .cv-dl,nav a[aria-current="page"],.to-top,nav a:not([aria-current="page"]),.actions .sec,.a-sec,.car-btn,.cs-back,.cv-x,.cs-wip-link{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease!important;outline:none}
+/* secondary surface: solid white, readable on the colourful background */
+nav a:not([aria-current="page"]),.actions .sec,.a-sec,.car-btn,.cs-back,.cv-x,.cs-wip-link{background:rgba(255,255,255,.94)!important;border:1px solid rgba(20,18,30,.14)!important;box-shadow:0 4px 12px rgba(20,18,30,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--ink)!important}
+.cta,.a-cta,.cform .send,.cv-actions .cv-dl,nav a[aria-current="page"],.to-top{border:1px solid rgba(255,255,255,.35)!important}
+/* hover: lift 2px and deepen the shadow; nothing changes colour */
+@media(hover:hover){
+  .cta:hover,.a-cta:hover,.cform .send:hover,.cv-actions .cv-dl:hover,nav a[aria-current="page"]:hover,.to-top:hover{transform:translateY(-2px)!important;background:var(--ink)!important;box-shadow:0 12px 28px rgba(0,0,0,.28)!important;outline:none!important;border-color:rgba(255,255,255,.35)!important}
+  nav a:not([aria-current="page"]):hover,.actions .sec:hover,.a-sec:hover,.car-btn:hover,.cs-back:hover,.cv-x:hover,.cs-wip-link:hover{transform:translateY(-2px)!important;background:#fff!important;box-shadow:0 10px 24px rgba(20,18,30,.16)!important;outline:none!important;border-color:rgba(20,18,30,.14)!important}
+}
+/* pressed */
+.cta:active,.a-cta:active,.cform .send:active,.cv-actions .cv-dl:active,nav a[aria-current="page"]:active,.to-top:active,nav a:not([aria-current="page"]):active,.actions .sec:active,.a-sec:active,.car-btn:active,.cs-back:active,.cv-x:active,.cs-wip-link:active{transform:translateY(0) scale(.97)!important;box-shadow:0 2px 6px rgba(20,18,30,.12)!important}
+/* keyboard focus: the same dark ring around every button, never pink */
+.cta:focus-visible,.a-cta:focus-visible,.cform .send:focus-visible,.cv-actions .cv-dl:focus-visible,nav a[aria-current="page"]:focus-visible,.to-top:focus-visible,nav a:not([aria-current="page"]):focus-visible,.actions .sec:focus-visible,.a-sec:focus-visible,.car-btn:focus-visible,.cs-back:focus-visible,.cv-x:focus-visible,.cs-wip-link:focus-visible{outline:2px solid var(--ink)!important;outline-offset:3px!important;border-color:inherit}
+.cta:focus-visible,.a-cta:focus-visible,.cform .send:focus-visible,.cv-actions .cv-dl:focus-visible,nav a[aria-current="page"]:focus-visible,.to-top:focus-visible{border-color:rgba(255,255,255,.35)!important}
+nav a:not([aria-current="page"]):focus-visible,.actions .sec:focus-visible,.a-sec:focus-visible,.car-btn:focus-visible,.cs-back:focus-visible,.cv-x:focus-visible,.cs-wip-link:focus-visible{border-color:rgba(20,18,30,.14)!important}
+/* sizes: Medium 44px everywhere, Large 56px for the main calls to action */
+.namebar .head-actions .cta{height:44px;padding:0 20px!important;display:inline-flex;align-items:center;font-size:18px!important;line-height:1}
+.namebar .head-actions .sec{width:44px!important;height:44px!important}
+nav a{height:44px;padding:0 18px!important;display:inline-flex;align-items:center;font-size:20px!important;line-height:1}
+.cv-actions .cv-dl{height:44px!important}
+.cv-x{width:44px!important;height:44px!important}
+.car-btn{width:44px!important;height:44px!important}
+.cs-back{height:44px;padding:0 18px!important;display:inline-flex;align-items:center}
+.a-cta,.cform .send{height:56px!important;font-size:24px!important;padding:0 30px!important;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.a-sec{width:56px!important;height:56px!important}
+.to-top{width:56px!important;height:56px!important}
+@media(max-width:600px){ /* phone header keeps its compact 36px round buttons */
+  .namebar .head-actions .sec{width:36px!important;height:36px!important}
+  body:not(.view-contact) .namebar .head-actions .cta{width:36px!important;height:36px!important;padding:0!important}
+  nav a{height:40px;font-size:18px!important;padding:0 14px!important}
+}
 </style>
 <style>
 .cs-shot video,.cs-video video{display:block;width:100%;height:100%;object-fit:contain;background:transparent}
