@@ -1150,6 +1150,46 @@ nav a{height:44px;padding:0 18px!important;display:inline-flex;align-items:cente
 }
 </style>
 <style>
+/* ===== UX crimes (coming soon) ===== */
+.uxpage{display:none}
+body.view-ux #uxPage{display:block}
+.uxpage .label{margin-top:0}
+.ux-title{font-size:clamp(72px,14vw,220px);line-height:.9;margin-top:clamp(20px,3vw,40px)}
+.ux-title:focus{outline:none}
+.ux-sub{color:#ff1f9c;font-size:clamp(17px,1.8vw,24px);margin-top:clamp(10px,1.4vw,18px);text-transform:none;letter-spacing:0}
+.ux-tape{margin:clamp(28px,4vw,56px) calc(50% - 50vw);overflow:hidden;transform:rotate(-2deg);background:linear-gradient(90deg,#ff1f9c,#7a3dff);box-shadow:0 10px 30px rgba(122,61,255,.25)}
+.ux-tape span{display:inline-block;white-space:nowrap;padding:12px 0;color:#fff;font-family:'Anton',sans-serif;font-size:clamp(16px,1.6vw,22px);letter-spacing:.06em;text-transform:uppercase;animation:uxTape 28s linear infinite}
+@keyframes uxTape{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ux-tape span{animation:none}}
+.ux-case{max-width:760px;padding:clamp(22px,3vw,36px);display:grid;gap:14px}
+.ux-case p{text-transform:none;letter-spacing:0;font-size:clamp(16px,1.3vw,18px);line-height:1.6;margin:0}
+.ux-status{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:13px!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+.ux-dot{width:10px;height:10px;border-radius:50%;background:#ff1f9c;box-shadow:0 0 0 0 rgba(255,31,156,.5);animation:uxPulse 1.8s ease-out infinite}
+@keyframes uxPulse{to{box-shadow:0 0 0 12px rgba(255,31,156,0)}}
+@media(prefers-reduced-motion:reduce){.ux-dot{animation:none}}
+.ux-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+/* menu with four items on phones */
+@media(max-width:600px){nav a{font-size:16px!important;padding:0 11px!important;height:38px}}
+@media(max-width:360px){nav a{font-size:14px!important;padding:0 9px!important}}
+/* ===== project cards: one-line titles sit on the lower line; arrow always in the bottom corner ===== */
+#works .card,.cs-more-card{position:relative}
+#works .card h3{align-items:flex-end!important}
+#works .card .card-arrow,.cs-more-card .card-arrow{position:absolute;right:clamp(14px,1.4vw,18px);bottom:clamp(12px,1.2vw,16px);line-height:1;font-size:clamp(22px,1.9vw,30px)}
+#works .card p,.cs-more-card p{padding-right:44px}
+</style>
+<style>
+/* UX crimes: only the pink ribbon, centred in the page, moving slowly */
+body.view-ux #uxPage{display:flex!important;align-items:center;min-height:clamp(440px,72vh,900px);padding-top:0;padding-bottom:0}
+.ux-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.uxpage .ux-tape{width:100vw;flex:none;background:#ff1f9c!important;box-shadow:0 10px 30px rgba(255,31,156,.28)!important;margin:0 calc(50% - 50vw)!important}
+.uxpage .ux-tape span{animation-duration:90s!important;padding:16px 0;font-size:clamp(18px,1.9vw,28px)}
+</style>
+<style>
+/* Contact me: pink to purple gradient (same as the ribbon and AI tags) */
+a.cta[href="#/contact"],a.a-cta[href="#/contact"]{background:linear-gradient(90deg,#ff1f9c,#7a3dff)!important;border-color:rgba(255,255,255,.45)!important;color:#fff!important}
+@media(hover:hover){ a.cta[href="#/contact"]:hover,a.a-cta[href="#/contact"]:hover{background:linear-gradient(90deg,#ff1f9c,#7a3dff)!important;box-shadow:0 12px 28px rgba(122,61,255,.35)!important} }
+</style>
+<style>
 .cs-shot video,.cs-video video{display:block;width:100%;height:100%;object-fit:contain;background:transparent}
 video.phone-rec{border-radius:16% / 7.85%}
 </style>
@@ -1222,7 +1262,7 @@ video.phone-rec{border-radius:16% / 7.85%}
     <a class="sec" href="https://medium.com/@eleonoracontini" target="_blank" rel="noopener noreferrer" aria-label="Medium" data-title="Medium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg></a>
   </div></div>
     <nav>
-      <a href="#top" data-nav="home" aria-current="page">Home</a><a href="#/about" data-nav="about">About</a><a href="EleonoraContini_CV_Lead-Product-Designer.pdf" target="_blank" rel="noopener" data-cv aria-haspopup="dialog">My CV</a>
+      <a href="#top" data-nav="home" aria-current="page">Home</a><a href="#/about" data-nav="about">About</a><a href="#/ux-crimes" data-nav="ux">UX crimes</a><a href="EleonoraContini_CV_Lead-Product-Designer.pdf" target="_blank" rel="noopener" data-cv aria-haspopup="dialog">My CV</a>
     </nav>
   </header>
   <h1 class="display"><span>Lead</span><span>Product</span><span>Designer<b class="ast" aria-hidden="true">*</b></span></h1>
@@ -1378,6 +1418,11 @@ video.phone-rec{border-radius:16% / 7.85%}
   </div>
 
 </section>
+<section class="apage uxpage" id="uxPage" aria-labelledby="uxTitle">
+  <h1 class="ux-sr" id="uxTitle" tabindex="-1">UX crimes: coming soon. The evidence is still being collected.</h1>
+  <div class="ux-tape" aria-hidden="true"><span>UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · UX crimes · Coming soon · The evidence is still being collected · </span></div>
+</section>
+
 
 <section class="wpage" id="cs1Page" aria-labelledby="cs1Title">
 
@@ -2125,8 +2170,8 @@ video.phone-rec{border-radius:16% / 7.85%}
 (function(){
   var baseTitle=document.title;
   /* Contact form key from web3forms.com lives in form-key.js (kept separate, so index.html updates never touch it) */
-  var navs={home:document.querySelector('[data-nav="home"]'),about:document.querySelector('[data-nav="about"]')};
-  var views={'#/about':{name:'about',title:'About - Eleonora Contini',focus:'apTitle'},'#/work/home-experience':{name:'cs1',title:'Redesigning the Home Experience - Eleonora Contini',focus:'cs1Title'},'#/work/design-system':{name:'cs3',title:'Turning a UI library into product infrastructure - Eleonora Contini',focus:'cs3Title'},'#/work/ai-personalization':{name:'cs4',title:'Transformation toward AI-Driven personalized growth - Eleonora Contini',focus:'cs4Title'},'#/work/clinical-flow':{name:'cs5',title:'Prototyping a rule-aware clinical flow with AI - Eleonora Contini',focus:'cs5Title'}};
+  var navs={home:document.querySelector('[data-nav="home"]'),about:document.querySelector('[data-nav="about"]'),ux:document.querySelector('[data-nav="ux"]')};
+  var views={'#/about':{name:'about',title:'About - Eleonora Contini',focus:'apTitle'},'#/ux-crimes':{name:'ux',title:'UX crimes (coming soon) - Eleonora Contini',focus:'uxTitle'},'#/work/home-experience':{name:'cs1',title:'Redesigning the Home Experience - Eleonora Contini',focus:'cs1Title'},'#/work/design-system':{name:'cs3',title:'Turning a UI library into product infrastructure - Eleonora Contini',focus:'cs3Title'},'#/work/ai-personalization':{name:'cs4',title:'Transformation toward AI-Driven personalized growth - Eleonora Contini',focus:'cs4Title'},'#/work/clinical-flow':{name:'cs5',title:'Prototyping a rule-aware clinical flow with AI - Eleonora Contini',focus:'cs5Title'}};
   function route(){
     if(location.hash==='#/contact'){if(window.openContact)window.openContact();history.replaceState(null,'',location.pathname+location.search+(window.__lastHash||'#top'));}
     window.__lastHash=location.hash||'#top';
@@ -2134,6 +2179,7 @@ video.phone-rec{border-radius:16% / 7.85%}
     document.body.classList.toggle('view-page',!!v);
     document.body.classList.toggle('view-contact',cur==='contact');
     document.body.classList.toggle('view-about',cur==='about');
+    document.body.classList.toggle('view-ux',cur==='ux');
     ['cs1','cs2','cs3','cs4','cs5'].forEach(function(n){document.body.classList.toggle('view-'+n,cur===n)});
     Object.keys(navs).forEach(function(k){if(k===cur)navs[k].setAttribute('aria-current','page');else navs[k].removeAttribute('aria-current')});
     if(v){document.title=v.title;window.scrollTo(0,0);document.getElementById(v.focus).focus({preventScroll:true})}
