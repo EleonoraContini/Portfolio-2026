@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style>@font-face{font-family:'Unbounded';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/unbounded-latin-800-normal.woff2) format('woff2')}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Unsubscribe — Confirm</title>
+<style>
+  :root{
+    --bg-1: #1b1f27;
+    --bg-2: #22262f;
+    --card-bg: #262b35;
+    --card-border: #363c48;
+    --primary: #fd686d;
+    --primary-dark: #e14e53;
+    --primary-soft: rgba(253,104,109,0.16);
+    --ink: #f6f7f9;
+    --muted: #a7aeba;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow:hidden;
+    overscroll-behavior:none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body{
+    position:relative;
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(255,255,255,0.05) 0%, transparent 58%),
+      radial-gradient(circle at 18% 22%, rgba(253,104,109,0.18), transparent 45%),
+      radial-gradient(circle at 88% 18%, rgba(253,104,109,0.1), transparent 40%),
+      radial-gradient(circle at 12% 88%, rgba(253,104,109,0.14), transparent 45%),
+      radial-gradient(circle at 92% 92%, rgba(253,104,109,0.1), transparent 40%),
+      linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 50%, #1e222a 100%);
+  }
+  body::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(circle at 50% 40%, black 0%, transparent 65%);
+    pointer-events:none;
+  }
+
+  #stage{
+    position:relative;
+    z-index:5;
+    width:min(560px, 92vw);
+    margin: 0 auto;
+  }
+
+  .header{
+    position:fixed;
+    top:0;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:20;
+    width:min(560px, 92vw);
+    text-align:center;
+    padding: 32px 16px 18px;
+  }
+  .badge{
+    display:inline-block;
+    font-family: "Unbounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:0.06em;
+    color: #ffffff;
+    background: var(--primary-dark);
+    padding:6px 16px;
+    border-radius:999px;
+    border: 3px solid #000000;
+    box-shadow: 6px 6px 0 0 #000000;
+  }
+  h1.page-title{
+    margin: 14px 0 0;
+    font-family: "Unbounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:34px;
+    font-weight:800;
+    color: var(--ink);
+    letter-spacing:-0.01em;
+  }
+  .hint{
+    text-align:center;
+    margin-top:10px;
+    font-size:13px;
+    color: var(--muted);
+    opacity:.9;
+  }
+
+  .card{
+    position:relative;
+    margin-top: 140px;
+    background: var(--card-bg);
+    border: 3px solid #000000;
+    border-radius: 20px;
+    box-shadow: 6px 6px 0 0 #000000;
+    padding: 28px 28px 22px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    opacity:0;
+    transform: translateY(10px) scale(.98);
+    animation: cardIn .5s ease .1s forwards;
+  }
+  @keyframes cardIn{
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  .card.leaving{
+    transition: opacity .35s ease, transform .35s ease;
+    opacity:0;
+    transform: translateY(6px) scale(.98);
+  }
+
+  .icon-wrap{
+    width:110px; height:110px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom: 8px;
+  }
+  .icon-wrap img{ width:100%; height:100%; object-fit:contain; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.45)); }
+
+  h1{
+    margin: 8px 0 0;
+    font-size:24px;
+    line-height:1.35;
+    font-weight:700;
+    color: var(--ink);
+    letter-spacing:-0.01em;
+    max-width: 26ch;
+  }
+
+  .actions{
+    display:flex;
+    gap:16px;
+    margin-top:28px;
+    width:100%;
+  }
+  .btn{
+    flex:1;
+    font-size:16px;
+    font-weight:600;
+    padding:14px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    font-family:inherit;
+    transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
+  }
+  .btn:active{ transform: scale(.97); }
+  .secondary{
+    background: transparent;
+    border: 1.5px solid var(--primary);
+    color: var(--primary);
+  }
+  .secondary:hover{ background: var(--primary-soft); }
+  .primary{
+    background: var(--primary);
+    border:none;
+    color:#fff;
+    box-shadow: 0 12px 22px rgba(253,104,109,0.28);
+  }
+  .primary:hover{ background: var(--primary-dark); }
+  .primary.evading{
+    position:fixed;
+    flex:none;
+    z-index:80;
+    transition: left .28s cubic-bezier(.25,.7,.3,1), top .28s cubic-bezier(.25,.7,.3,1), background .15s ease, box-shadow .15s ease;
+  }
+  .btn-placeholder{
+    display:none; /* never a flex item — purely a DOM anchor to restore insertion point */
+  }
+
+  .toast{
+    position:relative;
+    margin-top:18px;
+    background:#05060a;
+    color:#fff;
+    border: 1px solid var(--card-border);
+    border-radius:14px;
+    padding:18px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:15px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+    opacity:0;
+    transform: translateY(8px);
+    transition: opacity .35s ease, transform .35s ease;
+    pointer-events:none;
+  }
+  .toast.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+  .toast .undo{
+    color: var(--primary);
+    font-weight:700;
+    cursor:pointer;
+    background:none;
+    border:none;
+    font-size:15px;
+    font-family:inherit;
+  }
+
+  .replay{
+    position:fixed;
+    bottom:22px; left:50%; transform:translateX(-50%);
+    background:rgba(27,31,39,0.7);
+    backdrop-filter: blur(6px);
+    border:1px solid var(--card-border);
+    color: var(--muted);
+    font-size:13px;
+    font-weight:600;
+    padding:9px 18px;
+    border-radius:999px;
+    cursor:pointer;
+    z-index:60;
+  }
+
+  @media (max-width: 480px){
+    h1.page-title{
+      font-size: clamp(16px, 5.8vw, 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .card h1{ font-size:20px; }
+    .card{ padding:22px 20px 18px; margin-top:24px; }
+    .icon-wrap{ width:80px; height:80px; }
+    .btn{ font-size:14px; padding:13px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="badge">UX CRIME #002</span>
+  <h1 class="page-title">Escape the unsubscribe flow</h1>
+  <p class="hint">Two buttons, one dark pattern — try to get out</p>
+</div>
+
+<div id="stage">
+  <div class="card" id="card">
+    <div class="icon-wrap">
+      <img src="data:image/webp;base64,UklGRgIfAABXRUJQVlA4WAoAAAAQAAAABwEABwEAQUxQSJ0HAAABCaZtJElSTTXc/BP+5+ChiP5PAJc18PpCB6RDFUheeEaY8+L6aDyq5VequvRRkoU+qyRV2AAklSbi6KK2fwrsktCr9DMUt23jSPuPnev9fhExAVSq0tVkDwen333TW3qa7JL8b/ZyeGqIsGrbdp28c9M+cYERNGIAFXhAAho6pOeco4AxkwBjREzABHjCtu2QpG3b9v2IiFSpedm27du2bdu2bQ99z+yhbdu2ShHHPqiOo7Iyo88zhhExAdPJf6pHXXfteYeOR/TVP/7w/qcSYH4RuOXjL0X4h+7fuS9AK1P5gidiuu98uCyncJ+njTQdgS8AmEnmy88onJwO4HjwBW55hLsc78QOmiYvgPKH4oMgYmel6x3vBQ51ynky7Lhp/CQEG9y2cmI2b7AQAgs1vDdm1rzcmQwoprNOl80MIDwAeSo8iE7MMnH9iZgdppVbgphx80MuEDODuumRTsy+8EDkpXAPiJhH4ga73LKBOuQ6GebU/KhbgZlgumLJifkV7gdlgXAPCHNNXXS6F8lnfugNVWDOTUuPgDztiuYeuxydeMtD/gIlHPWpGzk7wZpjL/sSEnY4GS+OlwrQAPimE6UBkuA1oPXj37ng6EqVL/z2+uZm43I30swggCWFBq66+fRt7dPOz0Ni7z3ufM4isdMCOwNumMGtZ48eADx4EHrQ9w9Bqn7+hQPZQcJ01WsPEZgqWn7GY3GwfMzESaQrGzyqPDhcJCJ1HUtrnVfCkMKOYdFx1M+Rxv5bWMfdnIkEvBydbi5PJdd+dhme/ywk858+ik5fG6TTTTVih131GST06l3Q4U9BUj+wy65Nqws7bB/SetdSd52WWDihu05PrUO669TUOrq7Dk2tQ7prX2qtdNdKbzBMrXF3MbVGvcGgu5J71F1Mraq7xMTy7kruqjcYdxdTq+4uS63V7vLUKrtLqTXsruQedxVRptapsE4y3fys1Br/imQH4ZGoU0s6+hJZx1C7r1GB5Cb4CKhTTBcvOJHixE2PcOsQ3B3Jbr73puhK+vA6WbIBwn06gjrzWCHpqSuOcZs/4p4A0w6m8jJwzojJnZCDjkdAnCfTuUc5cwCmK09xzhEeBhF5aF7cEpoT+vCGMiS9R7befSDOg+niw4WsNL/whuAc4N4Qc6AOgMIdMev0yc1kSH4CUBkAiFvsds4SdeZRQgZuAeEBmB9yCWyGcBuIOdBuAcDxGGhGqPJOyFnTNSe4zQJ17EmynIFp4RbgzhmuMycyV7gLxB1yPAg5TF1+lu8INTlLlkMwtzPA6VGnLYjIZOEWmLrhOgiZ69YGw6XTEs5EXlOj6QibsLwCNQG3J/wFOf5v2Lb4dSjDZJ8Gt2GfhpDjwpXbIH5C5Ln+A8YuM2UadEvEv4ts/8DPY4dK2XZcPQo9Gu4s9oZukXHABaGVrHt0hIfnnC6LLCPnubgcmGQdcHhgmHmHBSaZtxxYwFsILOEtBwqeBWZYBM7EOMAqYjYngUFlZseBgFcGEt4w0PCqQMGzQMJbDxQ8BhqdMA4EOkC9Qd0bVIGGNwgkPAWO6AQG9CNzeAroR47OBuFssIS3EChyAiywIwdgNXAkJ0CBJgfAAwWPgYTXH9b9ABEOcgAYaGeDIEegDJzIARgG9C0w4JWBgNcfloEgp9ggB0CBGTwP6FtvUAYCnvUG/aECBa8IDHgeWML7f6DhrQUO8JpAwCsCRY6xQQ7ARmAGbzUQ8KrACh4D+kVgT07AONDkAJSBAc8CAW8hoL8/MNhpKZDsMArQE6gCRQ5AybY5PEN70LM2fbJtAc+9bQavUdtARxToBwAFjvCiJ3geaHhRPVebvqE90BFkm73D0F7oAAYGPLBN36yt4UX51FboiGjCk9oanRBNdIBZ20BHEe2JDmyatmYHR1+g3gDqCzbQFypQ8KLtbHCAZ4GEVwYKXrThMaBPtg14UG8QXMDzwMzZIOAp0PCi5WwQ8IregIGEp0DAi56cDZodPRDsekQFAl604TW9QVRPgYTH3qAO6Ks38EBJ54JU7P4dKOlscGT38cDkhd13I0/svh258/vlvovovr/AVZ8O4V+NjTe8iKEXu+mDCnE0KWpH3FGI32to/i4wZsOXZIZbYbs3bk2amP9M3A70eDG//OQVYtsFrlN+4RxhqgWVV4YVcTr4BsF8kv35a5g28fq/7hPzSNA7/kBNCw2/eNtXnjhj3kJNxQ7gO2KAR+xAvj0DfGrUztj0/veyF4DYQQFavsttLjp0NrRlKxEWobbpchvCPAoA24IiNIVWbmGb/+Njb/nCOh2zOFpaPuOI/SuLo/HiwrAwGmGQaJCVZgUBWlmUaLyWGhGi3EkUBc1K2hYzEJIAEoDX7l43ckg0wQRYVUAQUJgVZiTRyB0UjVbwACQBCABJAoQgCBQEkNwCENMXILjW/vLX7//o+9/9wyoAoQNJA2DlcHlo8M2N2htnWRasGwesrEqzgmBRlFXZ1HXjhVVhktLe2s6JBJrqpgEAWskCFGgFUVTVYFCyqTdrOKpyMHR5IxbFYDioADmtrIZVWWCzrmsVFb1x3yIay3IwHFTDgqprwCpzI1mO1t59+7K2s7P26dWXg8k/1ABWUDggPhcAABB4AJ0BKggBCAE+SSKORSKiJSOmdhrAoAkJZW4w+qZaUD12TAyTcDXDeE03LxuN0fqfwz8fWKeAj0f/t/tV+dHpt8Tf/TdX3zJ/sd63Pp9/2HqAfzr/adZn6AHS7/2b/n+kZmQX4k9yz8m/Ev7ftDulf/l/4Dkl3in8x/vvnbedf1r/pcemlx0BPzH6rn9r/4PK/+Zf4//z+4H/Kf6R/vP7n7SPsg9ED9ci7WdeAq4FD8tvCnbs4NFLFf0mk4nSnGPx+CaodduNTOJX95K7J84JkqvIyQZHgKOEhS9U3zRdyXu3knFH7+Q6npILd7dzpsmqFemm0eQN3wrjOQFoYcbmzHDObttaxyn9Gq0fFrX4mF4fxayCkMlonan4687UK89Tm/zhtPOfDZMeE3nJzzlICfPEMjeL/fUxlpV3aTWBDPe6WRUttr0wE0Zebw946kt/R2ql3WvudjXZ4YywQ7tdh+gztljsel18EGs5aXMfGwOJIK3Xm7gIm15hmE3jWF2So16MnsJ5taffgk6pjCr+0WRkyTUpz6QXPlFK2KMm0ghCphu4Q24HY9/HxoX9lVw9FSlVbgCtPzPy+b8f5xam009X34ahqaoJ3FkLwOkYTNpOuILIQmsiDHbTlO2CKdIORnUc16BhFw+iwbXHSnrLW6IM2vlNpwNUp5guW7/hEv/9J5qRiua9L7POW/9s6WoVrghSlrxV6+VLLfn2pvoE7lkoSPDRJ/XW4f+dGeBjc9u+Mm8KmR7D7Eh///5eEvdz8lvBtJOYOKWys3YWZgqSGeta2BTeXUIq3+JDdRELiCBIan+KP3bb/uc98VUwTtiFGI6izBsE4udRRHWl1sYyiKMYLr/EOj/VW8XCPtw7CYzzsvdgacfovxqYV83NzwzwZQ6ooNf3JwuZ1T7libwQeq2L1j0cpxpOdkJkA5T/GZKtQzO7N97xnkEjqN9yd++AavuQv3R/Hvj/cTo7mpUD5U0Dha1RDr5BOQho/+tFlqOrTEjocpGW+o64Pt8eJUvxdAj6C5kLqLIG18fTRaWgwHnvxcDnR2kRkDLer0yic74G4IIKib1gI/Y1FbB8xk67UrV/aAbetnSccOXjmG2Gg+dGEPw8yxsvVg+1Z/XkFPg1T9wMLprx/JP5Lo/1sFVZIfdieZtDs3n4r1zmZa2v9JPiV2AokYdJVEVho2b1c/pk1jLsKlrDAOjPCmZxd12cgE90lVICnPJ+owoKoRVRiatiiCWTsx+5ZOqjWvgBfvrdXabqwaFIN6dAQHbELQ7YgQIECBAbkAD+/gbQAAATvVSN3m8glqDWb1br5/k2jZbji3DG90zxH5IJciJvEePAEffWP51d58vj9nXkpA8WHBH7xQHUm7uLuhzfkX6WcN26Rh28wgukBZZulXaJWmFAKvX9em64/4n1NSUWOWvEGGAF7fMTuPZ/4TWqUwlbuMk6qCMjvtUE/iKzQy1WiwrXjSWVoKsXrIwXGI8cz3ZIXof6vt/g3TLZxqQnKWtzDRnw6nfV/vS3AyTPlA6eIkjSjX5rvpQ8AAAABO/VYN0D8/O92Bt5Fd+JBUPan3zxOJqpEw7hbj2jKamnc9aqTBdB4AUp/T8zfyv82xBDGHHnW1X78XKdg/EquYkr4mPgfR1u/HMGOMgFO+6X78U3TOmLgTeb89hOCcpbRT+a3gE6uFl+tmOSmkz+q+BUCmUr64utLSpr16c5d9YYY+vU753ehb9VdaAafXaMrWzmAHCh86NwvqSJIzn9c5tt7a6+c4Nqr58c81FBpcUag1uf89PGQvto2vtNy4v8LIiPO78rp3NynTbmj22P8fiuBfGzup075x4BdAPrMrxibDPU5Auqj+X3MWC/AeJpfqbG8clCrTV/6/cFiyMUxoLw0eSJ+0Z2ngAjoKvPjYvFgRYWt/tlow/FjuzkPITypspRTb/whEMbwP04wfB0pJl8FZ36or0aIzSYMRBD8rzBjXW9UNyEy7RzMyKBPj1wABu/bz5dHhir1/7R+7kpgodg1SpdNI0Hyjl/Y9CUmJJhUurauk951RaLf35ftfi2WWHGMmvg/My4TZa0msdNTJVdCkRS7gmTepnb9FsQNUPCxSadE3FBLzmps/Y/o5LmDgj2hPjk2pJPjsCSlBpb73VJ34aQT/lfscadyIuIeasJwmuNxyPiWpRxsJc/rEwjcAoiYIpbxhz/c7165FBQAAABP91tq3+A9e1/6g0bz//EVb43f+hfUtP/584ICMhnYw46X3bnSdGkFCBjNU+Z3W9UqvElZDceHDNZGjA8jqq60NJxaFx0QGZA2ztE6Y9AHtFy7FHlU9LxfI0JEMCt69cx368VhBo5Vo9c+7lSwqd29fbhOmLYc9li2SMxEr67FH0XinshGWGTzHXuB1BPf1WVvIkaKr1SFIfq20MFCQzekkqh9P8pl0Oxl/Vh6ztFSF6P6bpNTGccBlDGgt2//iN9+RNRvxs5GhyHFHpPMCtx5M2hx8lWalhcJY6BePO3moS65jKUrwOsp5gfqBlkC1EAAaeCAUeyOFYvP0rjmz1c4dq2P9/4X1a6jZl3Sp7qpM1FoS5SPUy8mwTetiygVbqCU53xVYD/f2QPj7fjfaRuf8qeIQbgzpW9pZev98sxjKYMtZS82+//XriktyYe5HDtK1h+B0xImuEfkr6Nmgj3NgLTv/TQxXTJbJL2PRzqHvMTqxOTVbRqRoiqxM527wLeOrVwbuCOCv1yrUFf0PEag9kWk6P5YLXNQp0+3wL/09FCb/wwsnH3gbdspHWZ3akjr8no79Nw81A7IhCA9fMgpP9A75u+x67vuzSPcgo1hStZJgsQDiLO+DBicZZPi8go4SaUvdCCII0kDnKsKMINjO5HhMN48e1SdB/JC/8eVn9x66HYdZGFORvKI//EINvBTHv667JHH7GaNjOKrTOHTbFCEq15HtytxDJ5tETKvf1pQQpCbqjI5ezk0tvqSH6qsCdhEknokjIT92mtTdfUP5f7yI/5efCgXjJjSv2q5YNOLvkJD+MBNszeesMigXxlvqSpqy8ZWGtY3nxpnfJpnIV8FVe8MUK2fhvaib/7J/VjqIDiI7ZIcpbrIXEjbgO3XL8YKdhx31JdCBYmaOMqIz0/86usXhm03qR3v1Hmt1U5sgn/u+4Gi7JKK+wKU0x+zP3F0dVroX1EDADkLuwsbgoi6oIcXtpT8FPyXKwvOuc8j/btInj95dZoRAFUW4ehEDhEMIz075GaUaLnPY4IZGAJpklUSBW5n2fDH4eRbtnlklGf6F2yO32hwUbpTKuBCneY8OdSXxUMT9X7c/w2xqKSBVxOqFfpMj9BkHz92enflft6nuHM89nsz96mUeX2Xk5HfFACC848atN9eaL1Lp+g47E9T/7LigSsYR46Gu0M7ObpzM/hBgPLDYuCZpQWEXOZPnah+JoFuxL68RdLHPVNogNr+KqsMoyndeUoAqJf8YSaHA5HPruFFvwjXal1u86o9EweT3BDWL4CVStQblBUSnffMkDDQoYmIiw3xh0IM4tBv9P3ejvPm4o4QEs2ATGpCeeZBiZ69pM6A7FqO+COUtucL3ku3LVXm20BLnvvCshq5U53U8SKJSJVVqqK0qPJIqtEsGwzZLmPO/Srsjdz8JtxiyFDA8GGmEPMqLiGK+UYfcmybihQzqGHWw7OiMIOXRCUKmNjf/f5i+ee1Fx5HQzpqFyhOUuzDT+vL/cPodW+biaFTYsc/Z/OsMGe4l9jlfQSBgkRspQTC/47pt/KctT0JICCh0tExR2jCP3ggFy+kddxAzJhtg47eeiSaJ+YbmgGWxC6fqwo+VNJ/94gHYzlTv9YaASxtvcfgl9NOoPR1Kgj5njdLtA5GwYJ7Gm6kzJm9Nr2M6CQToF9a888gfgl9Pphp5b14xN3tnaR8JOs6F/ANU3ptBjqQ/jLjKSidpiFariD0vRepxEmQS7PkRBmXhAh84I1dLPi77RAVbmehOwxkHt9rGlsmJbg2WkDzdM9A1Socaaq6iBvFG6u9yZLemgZaeRqJ9tGbgZz8E54hKwOFtQx7TPN3jV4NDmqWWzfz5y8a8pmbtUuB9H8eTCDcbBLlsqxxwi/kWWBoqZwioe7b4h5sPG9tIMK3oyqDs++FdyI0J3qzAeMQsWpxnFQmTnzXnYn7HMcBfZOo6IpYsAytqQ2VDit7m5uVJ6Vgpru6K/58OHjzXytFP/bQJlvRIij9KiVnqeGHYnoi1kQUHZwkhQTLMjW/i8NDD5k0ma3sfT2K7zmlZ8APqHPKF0FefQFZ0lmqRVPhJRplbmE7VjcyBiwIDSSiQtCjOLc/LUeX/7F/IA70WHT1GJUHeojWEpr3a7MjZ6LmqK/DH2Q+PJvMLUBBLxZd/qLxk+zPf5Ihq9LVKwMknRiniRx2+deXAoD94G/csFJwfyjbqT8g5dNHSuExwtpAjvow0+EmpeOO5AdA9rJdsPXRNRN1Sd8dCUPgukLDu09+8U2nKrLmkFDrYFJ1bwfCbBaCYaDoVTsmumv4uNMFQ/3NxJM6EnhIj3ElUtgcJIktBLSqYKlY8rRris8S72D+oqFr97/Bd402fYkwolBVjJNQaJYYtaxG5UmC+P8uQ058cq8HgkkR2UCXXZOonwx7xBqCrAImqxrV7beoE9Ny5RZ9inV51DSDEm6Ns8T3HBnIqxxF/8Ei5s2r3UiiZmzumTMAr43t4xEByJJbNgcNJ6fzImcCl+CjhjgRHHB3I1ibAgnjo3if1vjjSHPYW03ktRDNqTwoNn1OG+7+vp4+kjcZ/sHirKHOP27Y5jVkiUzPddE3u8/eaySsLiSImvaYK+EMNgB739Jsm+MgH8fqhbvuR5pGWJwv+ptVKdNkFTpD16VDBRgPNPpGKVkN2kO+E/7AKMHZUJoIr3GEgbQc4b//83E9YU1q4JP90eSFIrHtpZQGQgpQay8AkgEUs3OZZKxoOSO3kYgrPsDGYnMfWg/5nwNgXb/qq9zjRW6yAav/WI3fw30wy/IgM+xj5OBP1T8gu+ut3ijqOpTD3E2GIjOvsRYuBH1HD/XHmvthm+le9wW4U3fpkxnajT2NgvsM3okGIGVD5ipCLw23GTmt7QLnRvL2ocX8ReR4KlYPjoaJjVnyXC1qqVmBztyyOyhkcDzDEE/ojn7+2hJlwszE7JIuxDclaQJF/vq/kwKHSlLa72j+4nhPlpsjLNlGrRwhdyre1zLxIMurq9F7Bn8TAvNGf4Le16f9N6mTNgyvQEWnIZxSvClwmXetyD3P/paJdt7EFBivCWK3zKZMIs06k930/kZ7cp11eG9VS46BGZIYBwqzI+5Qf2AnJ6BNqN4rrcbZKfywX6hpbZY1/YGx7axSIl+3fP35H8yPVKVg9b3zEyHmSfuqO7F4fr/ttPoxbaj9R3dQlSYHljEnF3xoz74R8WxWbvVfkgadLHEYQosaV5NTTa6c/hnKP0Qp92KYrBl78uIsk78QoboQX1N7U9ylpe15j/YJchJe5rZUm8VoxLlf5aQz/aPSTYA/dZDYaqg8TAuX3ZC8ie5r8fum/afTovkBMoTWOh1nFGMtmT4VwN4M5eN0hG75/kfiJSPKINOXGqN0qIuTa4Ozdbg0dRiY5EJnv3yU+KZoXg1kTvbOY0Xjo0KS/PnvYoXvb1+0oItgddUxB070+8vy2Ye2hx1S9O5DdRyGuBRYCw6NzbBB3vqO83bGn1nWlkaMXkHtMMJB6G0T5sWPFirSUv19JOf+Qp+7quHjm5znUh6Xqu9XDwjcmF/hYfzGz6mLwev2IjIzdTKcP2XldNUJ44PwAMhSdoyC1iAjhjh74Y66ewtF67Si4VcwmLJAAuzM/jT1ihsJomrWHnwC9fGRe915N313EqmncBFQRbiE7HVU/8CUvzX1JfOIjI6HSRw0Xb8A8sAeSzLb5q94Ae++jyjMP4syTcVjGHSzzzeeKp9hqLalfpVvRFnW01b61UYp+ZX+eYdggf1WGzIJxMJQHDFw+FczgIa6RraS3R2eWz5jUMgIGMm9zv5rK82OuO+e58bNqS2vR8J2r52+X49sZ4AhaBgCVQHm+o1LqkmujWF8+ukvCR8n77AEpNyPrs5MZMi+jXv8UwheIOZKxL6jLbJZtsERvRvwKy2pWnjbU0GsdYLz7uw/Iynnv488at6XZJO7hrSWV9XpBUtm/Uq0GJg2TsEO7YJlUCbazTh52h8DlC/2Xp3e8Aeve/T3jgjy+FoDsARZxzmN/yLnSUDKVUVcZsDTXHy/vZ+GjX4FHYbvH7CBXQXSmMZOKIxthE3VTEFsfWZhafZJbKp/3IsqoAUegEcXKtNFjPxoKiFgZmxZMzr/icxxO6UgUm1f4WgZOAb4ccxg11rz/k5Kf9QWGvNIk72sNuwKYQDgBcUFxYYIVJSqLRCxlfT2ISf3f8p+bBepYkwzXKp1gwCveFZgnxtHTcNHuowRX4croMeu+NZK501N4SkehAiS+tBwTDJAVdStpjyRaG7hjugHg2Q/i9kXhZvA4hEjoNq1zdW1XfL8FpTlBCe8HzUdr9S8TLAeltPwEmDnr4VlabqK9Av1IAnTrcQNtYCQuPvR5ntfILgZUpThqaxanElIE2yKoj701OqUdKMkW2bS2uM8Jeq72/07QWAzQi7IPKI+cRep8jR0FZVsgdK06gzs3iKOSOGmJSj6jGG1AStJSNwXEoMfQ1ry4mZujbFYZOT97At22/0+mUaKdyJQoS6Reut4N/lodFY6ZvauUedJc7nba780R+ZCcwIR69PRuOPi/rQGGK1t+5bN1CmdmoteVI0Tel6zo51ckBHJ+ek+v4SN8NAZuZI6Dx+eu3ykmg02Ft2gMPkNLpaX4+osJC8EIXo8oPTqHZedvl/JvdCoIi9V7kPr5R8H5XB3TIuSs3135Pj5qnQHNEKsDoBEF71rF6upSEG9rISwWoeyLggpqYM8hJIttPawJH5hCZ7O2cJ7KvJqSPG5LwMK/qey4xf7YrEQNZqRi60vXf9RIcTRWFpqZcjhYhJQ08KRpbfIoSmJafy6M2qfjQ2nPPDTWotoGTDBPzOfBeeBIrFSbyl+pufGBeSaPcPawFfmTbJL380cyLRDmBjhHIrgFbUV4NdT3DhLNWc/woDP4tBlHoHultZ4ORhNz8xZstdhUvkbbhMrBG7Oo4/qilXkPP5JFOm2VaGticZu/Acwou/QnRkmGUQ2Mk+KB1SOfjbMaa7MZ0Suwmwnw5jfR2jGm9tYsfpPhu9WSnUBIzO6+G4+9jh1vHp+XSzVKycDD72Qt8GXXZI2l10+EH5Ad6LjfIasgb/DbBrTIn1l/xnTqwKa0eh4CDDdwWcmB6MNV9iG8b2YiwO2V1++vvqODLd9RMb4aK9khMag5b69tveplQbRejfdDPnXx167yAPepYtscN8NTol5Tn/q9nOqc4yHjdTQwk5kFcpHzcd+jvMNsrfps4s8aj6l1Uo9+L1cSb6MwieFcLs8QrHT8kVVC1cRHRICDApWRvfdrarY429xoYJQkldG1WSQ6Me4/4jp0TsHGLAWe84EshzC7pZ9zJbGD6tLapJo9oYCx1SMu9OWYce5f9RZZM801Lvto23+yR0YLtx8+rhvHpFzQbugaF2LYze8nHkr3/nHMW456NUaloxEGqvXJdQfWpV7SoquBbbEB8BW6VzrfhM2R3LAdjITsWJqghO8HpYs5zmWteyT393s4hu8btiuFc3Iocbum28n3roeghinZUVIrTMAqtu0cGk0iwc3VmLs8LNm+POPP9YvcLhwnNlr37P4huEZB/0apJEswKTGkFqu80+Quu+d9Nbv9T0jGpJpaJUvKzaeGt/qWXJgcktSsjeTEFNeieVQO0FKIK18Uag9y+nfD8I0zPP6BNyv1/Gu3DZHBUprT1cAIRnOLysgUI7bmWOAAugAAA=" alt="Unsubscribe envelope">
+    </div>
+    <h1>Do you want to unsubscribe from this evil service?</h1>
+    <div class="actions">
+      <button class="btn secondary" id="noBtn">No, I am evil</button>
+      <button class="btn primary" id="yesBtn">Yes, please. Thank you</button>
+      <div class="btn-placeholder" id="btnPlaceholder" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastText">Unsubscribed</span>
+    <button class="undo" id="undoBtn">Undo</button>
+  </div>
+</div>
+
+<button class="replay" id="replayBtn">↻ Restart</button>
+
+<script>
+(function(){
+  const card = document.getElementById('card');
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const undoBtn = document.getElementById('undoBtn');
+  const replayBtn = document.getElementById('replayBtn');
+  const placeholder = document.getElementById('btnPlaceholder');
+
+  let evading = false;
+  let lastX = null, lastY = null;
+  let suppressClick = false;
+
+  function rectsOverlap(x, y, w, h, r, pad){
+    return x < r.right+pad && x+w > r.left-pad && y < r.bottom+pad && y+h > r.top-pad;
+  }
+
+  function moveButtonAway(){
+    const w = yesBtn.offsetWidth, h = yesBtn.offsetHeight;
+    const margin = 16;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const maxX = Math.max(margin, vw - w - margin);
+    const maxY = Math.max(margin, vh - h - margin);
+    const cardRect = card.getBoundingClientRect();
+    let x, y, tries = 0;
+    do {
+      x = margin + Math.random() * (maxX - margin);
+      y = margin + Math.random() * (maxY - margin);
+      tries++;
+    } while(
+      tries < 24 &&
+      (rectsOverlap(x, y, w, h, cardRect, 24) ||
+       (lastX !== null && Math.abs(x-lastX) < vw*0.25 && Math.abs(y-lastY) < vh*0.25))
+    );
+    // hard clamp: never allow the button to sit outside the visible viewport
+    x = Math.min(Math.max(x, margin), maxX);
+    y = Math.min(Math.max(y, margin), maxY);
+    lastX = x; lastY = y;
+    yesBtn.style.left = x + 'px';
+    yesBtn.style.top = y + 'px';
+  }
+
+  function evade(){
+    if(!evading){
+      const rect = yesBtn.getBoundingClientRect();
+      // Freeze the secondary button's exact pixel size and take it out of flex sizing
+      // entirely, BEFORE the primary button leaves the row — so it can never resize or
+      // reflow to fill the gap, on web or mobile, no matter what happens afterward.
+      const noRect = noBtn.getBoundingClientRect();
+      noBtn.style.width = noRect.width + 'px';
+      noBtn.style.height = noRect.height + 'px';
+      noBtn.style.flex = 'none';
+      // Re-parent to <body>: the card has a CSS `transform` (for its entrance animation),
+      // and a transformed ancestor creates a new containing block for `position:fixed`
+      // descendants — that was trapping the button's coordinates inside the card instead
+      // of the viewport, which is why it appeared to vanish. Attaching it directly to
+      // <body> guarantees its fixed coordinates are always relative to the viewport.
+      document.body.appendChild(yesBtn);
+      yesBtn.style.width = rect.width + 'px';
+      yesBtn.style.height = rect.height + 'px';
+      yesBtn.style.left = rect.left + 'px';
+      yesBtn.style.top = rect.top + 'px';
+      yesBtn.classList.add('evading');
+      evading = true;
+      void yesBtn.offsetWidth; // force layout so the starting position registers before we move it
+    }
+    moveButtonAway();
+  }
+
+  function reset(){
+    toast.classList.remove('show');
+    card.classList.remove('leaving');
+    card.style.display = '';
+    card.style.opacity = 0;
+    void card.offsetWidth;
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = '';
+
+    evading = false;
+    lastX = null; lastY = null;
+    yesBtn.classList.remove('evading');
+    yesBtn.style.width = '';
+    yesBtn.style.height = '';
+    yesBtn.style.left = '';
+    yesBtn.style.top = '';
+    noBtn.style.width = '';
+    noBtn.style.height = '';
+    noBtn.style.flex = '';
+    placeholder.parentNode.insertBefore(yesBtn, placeholder);
+  }
+
+  yesBtn.addEventListener('mouseenter', evade);
+
+  // Touch devices have no hover: a tap must dodge the same way a mouse hover does,
+  // and must never let the tap register as a real click (no success toast on mobile).
+  function handleTouchEvade(e){
+    suppressClick = true;
+    evade();
+    e.preventDefault();
+    setTimeout(()=>{ suppressClick = false; }, 500);
+  }
+  yesBtn.addEventListener('touchstart', handleTouchEvade, { passive: false });
+
+  window.addEventListener('resize', ()=>{
+    if(evading) moveButtonAway();
+  });
+
+  function confirmUnsubscribe(){
+    if(suppressClick) return;
+    toastText.textContent = 'Unsubscribed';
+    card.classList.add('leaving');
+    setTimeout(()=>{
+      card.style.display = 'none';
+      toast.classList.add('show');
+    }, 320);
+  }
+
+  function stayEvil(){
+    toastText.textContent = 'Staying subscribed. As expected.';
+    card.classList.add('leaving');
+    setTimeout(()=>{
+      card.style.display = 'none';
+      toast.classList.add('show');
+    }, 320);
+  }
+
+  yesBtn.addEventListener('click', confirmUnsubscribe);
+  noBtn.addEventListener('click', stayEvil);
+  undoBtn.addEventListener('click', reset);
+  replayBtn.addEventListener('click', reset);
+})();
+</script>
+</body>
+</html>

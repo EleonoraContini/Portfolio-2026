@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style>@font-face{font-family:'Unbounded';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/unbounded-latin-800-normal.woff2) format('woff2')}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Set the Perfect 7:00</title>
+<style>
+  :root{
+    --card-bg: #1c1726;
+    --card-bg-2: #221b32;
+    --purple: #8b5cf6;
+    --purple-dark: #a78bfa;
+    --purple-deep: #6d28d9;
+    --pink: #e879f9;
+    --ink: #f3f0fa;
+    --muted: #a79cc4;
+    --muted-dim: #766d8d;
+    --field-border: #372c4d;
+    --error: #ff6b6b;
+    --ok: #34d399;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; width:100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Let the page itself scroll (no fixed-height body acting as its own scroller), so the host's
+     top toolbar can react to scrolling and come back. Horizontal overflow is clipped on body only. */
+  body{ overflow-x:clip; }
+  body{
+    position:relative;
+    min-height:100vh;
+    min-height:100dvh;
+    background:
+      radial-gradient(circle at 18% 22%, rgba(139,92,246,0.35), transparent 45%),
+      radial-gradient(circle at 88% 18%, rgba(232,121,249,0.18), transparent 42%),
+      radial-gradient(circle at 12% 88%, rgba(109,40,217,0.32), transparent 46%),
+      radial-gradient(circle at 92% 92%, rgba(139,92,246,0.22), transparent 42%),
+      linear-gradient(160deg, #0e0a16 0%, #120e1c 40%, #0a0713 100%);
+    padding-bottom: 90px;
+  }
+  body::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(circle at 50% 30%, black 0%, transparent 65%);
+    pointer-events:none;
+  }
+
+  #stage{
+    position:relative;
+    z-index:5;
+    width:min(480px, 92vw);
+    margin: 0 auto;
+    padding-top: 56px;
+  }
+
+  .header{
+    text-align:center;
+  }
+  .badge{
+    display:inline-block;
+    font-family: 'Unbounded', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:0.06em;
+    color: #f5f0ff;
+    background: linear-gradient(135deg, var(--purple-deep), var(--purple));
+    padding:7px 16px;
+    border-radius:999px;
+    border: 3px solid #000;
+    box-shadow: 6px 6px 0 0 #000;
+  }
+  h1{
+    margin: 16px 0 0;
+    font-family: 'Unbounded', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:28px;
+    font-weight:800;
+    color:#f5f2fb;
+    letter-spacing:-0.01em;
+  }
+  .hint{
+    text-align:center;
+    margin-top:10px;
+    font-size:13px;
+    color: var(--muted);
+    opacity:.9;
+    line-height:1.5;
+    padding:0 10px;
+  }
+
+  .card{
+    position:relative;
+    margin-top: 34px;
+    background: linear-gradient(180deg, var(--card-bg), var(--card-bg-2));
+    border-radius: 22px;
+    border: 3px solid #000;
+    box-shadow: 6px 6px 0 0 #000;
+    padding: 28px 24px 24px;
+    opacity:0;
+    transform: translateY(10px) scale(.98);
+    animation: cardIn .5s ease .12s forwards;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  @keyframes cardIn{
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  .card.leaving{
+    transition: opacity .35s ease, transform .35s ease;
+    opacity:0;
+    transform: translateY(6px) scale(.98);
+  }
+
+  /* --- Clock --- */
+  .clock-wrap{
+    width: min(340px, 60vw);
+    touch-action:none;
+  }
+  svg.clock{
+    width:100%;
+    height:auto;
+    display:block;
+    cursor: grab;
+    overflow:visible;
+  }
+  svg.clock.dragging{ cursor: grabbing; }
+  .tick-major{ stroke:#4b4166; stroke-width:2.4; }
+  .tick-minor{ stroke:#332a49; stroke-width:1.2; }
+  .clock-face{
+    fill: #14101f;
+    stroke: url(#ringGradient);
+    stroke-width: 3;
+  }
+  .clock-num{
+    fill: var(--muted);
+    font-size: 16px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    user-select:none;
+  }
+  .center-dot{ fill: var(--pink); stroke:#1c1726; stroke-width:2; }
+
+  .hand{ fill:none; stroke-linecap:round; pointer-events:none; }
+  .hand-hit{ fill:none; stroke:transparent; pointer-events:stroke; cursor:grab; }
+  svg.clock.dragging .hand-hit{ cursor:grabbing; }
+
+  .hour-hand{ stroke:#e7e1f5; stroke-width:7; }
+  .minute-hand{ stroke:#cbbdf0; stroke-width:5; }
+  .second-hand{ stroke: var(--pink); stroke-width:2.5; }
+
+  .hand-group.active .hour-hand{ stroke: var(--purple-dark); }
+  .hand-group.active .minute-hand{ stroke: var(--purple-dark); }
+  .hand-group.active .second-hand{ stroke:#fbcfe8; }
+
+  @keyframes handClick{
+    0%{ filter: none; }
+    35%{ filter: drop-shadow(0 0 7px rgba(52,211,153,0.9)); }
+    100%{ filter: drop-shadow(0 0 4px rgba(52,211,153,0.7)); }
+  }
+  .hand-group.hit .hour-hand,
+  .hand-group.hit .minute-hand,
+  .hand-group.hit .second-hand{
+    stroke: var(--ok);
+    animation: handClick .3s ease;
+  }
+
+  @keyframes numberClick{
+    0%{ transform: scale(1); }
+    40%{ transform: scale(1.45); }
+    100%{ transform: scale(1.22); }
+  }
+  .clock-num.hit{
+    fill: var(--ok);
+    font-weight:800;
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: numberClick .3s ease;
+    filter: drop-shadow(0 0 6px rgba(52,211,153,0.8));
+  }
+
+  /* --- Preview --- */
+  .preview{
+    margin-top: 22px;
+    width:100%;
+    text-align:center;
+  }
+  .preview-label{
+    font-size:12px;
+    color: var(--muted-dim);
+    margin-bottom: 6px;
+  }
+  .preview-time{
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
+    font-size: 30px;
+    font-weight:600;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    border: 1.5px solid var(--field-border);
+    background:#12101a;
+    border-radius:12px;
+    padding: 12px 10px;
+    transition: border-color .2s ease, background .2s ease, color .2s ease, transform .15s ease;
+  }
+  .preview-time .ms{ color: var(--muted); font-size:20px; }
+  .preview-time.match{
+    border-color: var(--ok);
+    background: rgba(52,211,153,0.08);
+    color:#eafff6;
+  }
+  .preview-time.match .ms{ color:#8ff0cd; }
+  /* --- Confirm button --- */
+  .confirm{
+    margin-top: 22px;
+    width:100%;
+    background: linear-gradient(135deg, var(--purple-deep), var(--purple));
+    color:#fff;
+    border:none;
+    font-size:16px; font-weight:700;
+    padding:14px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    transition: background .15s ease, transform .1s ease, box-shadow .2s ease, opacity .2s ease;
+    box-shadow: 0 10px 24px rgba(109,40,217,0.35);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+  }
+  .confirm .bell-icon{ flex-shrink:0; }
+  .confirm:hover:not(:disabled){ background: linear-gradient(135deg, var(--purple), var(--purple-dark)); }
+  .confirm:active:not(:disabled){ transform: scale(.97); }
+  .confirm:disabled{
+    opacity:.35;
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+
+  .toast{
+    position:relative;
+    margin-top:18px;
+    background:#161222;
+    color:#fff;
+    border-radius:14px;
+    padding:18px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    font-size:15px;
+    box-shadow: 0 18px 40px rgba(10,5,20,0.4);
+    opacity:0;
+    transform: translateY(8px);
+    transition: opacity .35s ease, transform .35s ease;
+    pointer-events:none;
+    width:min(480px, 92vw);
+  }
+  .toast.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+  .toast .undo{
+    color: var(--purple-dark);
+    font-weight:700;
+    cursor:pointer;
+    background:none;
+    border:none;
+    font-size:15px;
+    font-family:inherit;
+    white-space:nowrap;
+  }
+
+  .restart{
+    position:fixed;
+    bottom:22px; left:50%; transform:translateX(-50%);
+    background:rgba(28,20,40,0.75);
+    backdrop-filter: blur(6px);
+    border:1px solid rgba(139,92,246,0.28);
+    color:#e9e1fb;
+    font-size:13px;
+    font-weight:600;
+    padding:9px 18px;
+    border-radius:999px;
+    cursor:pointer;
+    z-index:60;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .restart:hover{ background:rgba(139,92,246,0.22); border-color: rgba(139,92,246,0.5); }
+
+  @media (max-width: 480px){
+    #stage{ padding-top: 28px; }
+    h1{ font-size: clamp(14px, 4.8vw, 22px); }
+    .card{ margin-top:26px; padding:22px 18px 20px; }
+    .clock-wrap{ width: min(280px, 68vw); }
+    .preview-time{ font-size:24px; }
+    .restart{ bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="header">
+    <span class="badge">UX CRIME #005</span>
+    <h1>Wake up at 7AM</h1>
+    <p class="hint">Drag the hands until every millisecond agrees</p>
+  </div>
+
+  <div class="card" id="card">
+    <div class="clock-wrap">
+      <svg class="clock" id="clockSvg" viewBox="0 0 300 300">
+        <defs>
+          <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8b5cf6"/>
+            <stop offset="100%" stop-color="#e879f9"/>
+          </linearGradient>
+        </defs>
+        <circle class="clock-face" cx="150" cy="150" r="138"></circle>
+        <g id="ticks"></g>
+        <g id="numbers"></g>
+
+        <g class="hand-group" id="hourGroup">
+          <line class="hand hour-hand" x1="150" y1="150" x2="150" y2="86"></line>
+          <line class="hand-hit" data-hand="hour" x1="150" y1="150" x2="150" y2="86" stroke-width="34"></line>
+        </g>
+        <g class="hand-group" id="minuteGroup">
+          <line class="hand minute-hand" x1="150" y1="150" x2="150" y2="52"></line>
+          <line class="hand-hit" data-hand="minute" x1="150" y1="150" x2="150" y2="52" stroke-width="28"></line>
+        </g>
+        <g class="hand-group" id="secondGroup">
+          <line class="hand second-hand" x1="150" y1="150" x2="150" y2="40"></line>
+          <line class="hand-hit" data-hand="second" x1="150" y1="150" x2="150" y2="40" stroke-width="22"></line>
+        </g>
+
+        <circle class="center-dot" cx="150" cy="150" r="6"></circle>
+      </svg>
+    </div>
+
+    <div class="preview">
+      <div class="preview-label">Selected time</div>
+      <div class="preview-time" id="previewTime">00<span class="ms">:01:02.000</span></div>
+    </div>
+
+    <button class="confirm" id="confirmBtn" disabled>
+      <svg class="bell-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+      </svg>
+      <span>Set alarm</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastText">Alarm set · 07:00:00.000</span>
+    <button class="undo" id="undoBtn">Undo</button>
+  </div>
+</div>
+
+<button class="restart" id="restartBtn">↻ Restart</button>
+
+<script>
+(function(){
+  const clockSvg = document.getElementById('clockSvg');
+  const ticksG = document.getElementById('ticks');
+  const numbersG = document.getElementById('numbers');
+  const card = document.getElementById('card');
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  const undoBtn = document.getElementById('undoBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const confirmBtn = document.getElementById('confirmBtn');
+  const previewTime = document.getElementById('previewTime');
+
+  const groups = {
+    hour: document.getElementById('hourGroup'),
+    minute: document.getElementById('minuteGroup'),
+    second: document.getElementById('secondGroup')
+  };
+
+  const CX = 150, CY = 150;
+
+  // Targets, in degrees (0 = 12 o'clock, clockwise). The hour target depends on wherever the
+  // shuffled numbers put "7" this round — recomputed by buildNumbers() on every reset.
+  let TARGET_HOUR_ANGLE = 210;
+  const TARGET_MIN_ANGLE = 0;
+  const TARGET_SEC_ANGLE = 0;
+
+  // Snap tolerances on release — tight on the second hand on purpose.
+  const HOUR_SNAP = 1.4;   // degrees  (~2.8 minutes of "hour drift")
+  const MIN_SNAP = 0.6;    // degrees  (~6 seconds of "minute drift")
+  const SEC_SNAP = 0.6;    // degrees  (~100 milliseconds either side of dead-on) — same order as
+                            // MIN_SNAP, which is the tolerance actually proven landable by a mouse;
+                            // the old 0.18° value was sub-pixel at any realistic clock size and could
+                            // never be hit by a real pointer, on web or mobile.
+
+  // Touch input is naturally less precise than a mouse (finger contact area, digitizer jitter),
+  // so touch drags get a looser window on top of the base tolerance.
+  const TOUCH_TOLERANCE_MULTIPLIER = 4;
+  function tol(base, pointerType){
+    return pointerType === 'touch' ? base * TOUCH_TOLERANCE_MULTIPLIER : base;
+  }
+
+  let state, dragging, wonState;
+  let numberAtSlot = {};   // h (1..12) -> the digit actually printed at that slot this round
+  let sevenEl = null;      // <text> element currently showing "7", for the safe-dial highlight
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1; i>0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildTicks(){
+    ticksG.innerHTML = '';
+    for(let i=0; i<60; i++){
+      const angle = i*6;
+      const isMajor = i % 5 === 0;
+      const rOuter = 138;
+      const rInner = isMajor ? 118 : 126;
+      const rad = (angle-90) * Math.PI/180;
+      const x1 = CX + rOuter*Math.cos(rad), y1 = CY + rOuter*Math.sin(rad);
+      const x2 = CX + rInner*Math.cos(rad), y2 = CY + rInner*Math.sin(rad);
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      line.setAttribute('class', isMajor ? 'tick-major' : 'tick-minor');
+      ticksG.appendChild(line);
+    }
+  }
+
+  // Shuffles the 1–12 face numbers onto the twelve slots (like a safe dial) and works out
+  // wherever "7" landed this round — that slot's angle becomes the real target.
+  function buildNumbers(){
+    numbersG.innerHTML = '';
+    numberAtSlot = {};
+    sevenEl = null;
+    const shuffled = shuffle([1,2,3,4,5,6,7,8,9,10,11,12]);
+    for(let h=1; h<=12; h++){
+      const value = shuffled[h-1];
+      numberAtSlot[h] = value;
+      const angle = h*30;
+      const rad = (angle-90) * Math.PI/180;
+      const r = 101;
+      const x = CX + r*Math.cos(rad), y = CY + r*Math.sin(rad);
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', x); t.setAttribute('y', y);
+      t.setAttribute('class', 'clock-num');
+      t.setAttribute('data-value', value);
+      t.textContent = value;
+      numbersG.appendChild(t);
+      if(value === 7){
+        TARGET_HOUR_ANGLE = angle % 360;
+        sevenEl = t;
+      }
+    }
+  }
+
+  function randomStart(){
+    // hands scattered to random angles each round, like a safe just spun
+    return {
+      hourAngle: Math.random()*360,
+      minuteAngle: Math.random()*360,
+      secondAngle: Math.random()*360
+    };
+  }
+
+  function normalize(deg){
+    deg = deg % 360;
+    if(deg < 0) deg += 360;
+    return deg;
+  }
+
+  function angDist(a, b){
+    const d = Math.abs(normalize(a) - normalize(b));
+    return Math.min(d, 360-d);
+  }
+
+  function render(){
+    groups.hour.setAttribute('transform', `rotate(${state.hourAngle} ${CX} ${CY})`);
+    groups.minute.setAttribute('transform', `rotate(${state.minuteAngle} ${CX} ${CY})`);
+    groups.second.setAttribute('transform', `rotate(${state.secondAngle} ${CX} ${CY})`);
+
+    // Like a safe dial: show whichever number is actually nearest the hour hand right now.
+    let hourSlot = Math.round(normalize(state.hourAngle)/30) % 12;
+    if(hourSlot === 0) hourSlot = 12;
+    const hourDisplay = numberAtSlot[hourSlot] || 0;
+
+    const minuteVal = normalize(state.minuteAngle)/6;
+    const minuteDisplay = Math.min(59, Math.floor(minuteVal));
+
+    const totalMs = normalize(state.secondAngle)/360 * 60000;
+    const secDisplay = Math.min(59, Math.floor(totalMs/1000));
+    const msDisplay = Math.floor(totalMs % 1000);
+
+    const pad2 = n => String(n).padStart(2,'0');
+    const pad3 = n => String(n).padStart(3,'0');
+
+    previewTime.innerHTML = `${pad2(hourDisplay)}<span class="ms">:${pad2(minuteDisplay)}:${pad2(secDisplay)}.${pad3(msDisplay)}</span>`;
+
+    const hourHit = state.hourAngle === TARGET_HOUR_ANGLE;
+    const minuteHit = state.minuteAngle === TARGET_MIN_ANGLE;
+    const secondHit = state.secondAngle === TARGET_SEC_ANGLE;
+
+    // Reacting hands + the glowing "7" — the safe clicking into place as each wheel lines up.
+    groups.hour.classList.toggle('hit', hourHit);
+    groups.minute.classList.toggle('hit', minuteHit);
+    groups.second.classList.toggle('hit', secondHit);
+    if(sevenEl) sevenEl.classList.toggle('hit', hourHit);
+
+    const exact = hourHit && minuteHit && secondHit;
+
+    previewTime.classList.toggle('match', exact);
+    confirmBtn.disabled = !exact;
+  }
+
+  function angleFromPointer(clientX, clientY){
+    const rect = clockSvg.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    const dx = clientX - cx, dy = clientY - cy;
+    let deg = Math.atan2(dx, -dy) * 180/Math.PI;
+    return normalize(deg);
+  }
+
+  function attachHand(handType, hitEl){
+    let handPointerType = 'mouse';
+
+    hitEl.addEventListener('pointerdown', (e)=>{
+      dragging = handType;
+      handPointerType = e.pointerType || 'mouse';
+      hitEl.setPointerCapture(e.pointerId);
+      clockSvg.classList.add('dragging');
+      groups[handType].classList.add('active');
+      e.preventDefault();
+    });
+    hitEl.addEventListener('pointermove', (e)=>{
+      if(dragging !== handType) return;
+      const deg = angleFromPointer(e.clientX, e.clientY);
+      if(handType === 'hour'){
+        state.hourAngle = angDist(deg, TARGET_HOUR_ANGLE) <= tol(HOUR_SNAP, handPointerType) ? TARGET_HOUR_ANGLE : deg;
+      }
+      if(handType === 'minute'){
+        state.minuteAngle = angDist(deg, TARGET_MIN_ANGLE) <= tol(MIN_SNAP, handPointerType) ? TARGET_MIN_ANGLE : deg;
+      }
+      if(handType === 'second'){
+        state.secondAngle = angDist(deg, TARGET_SEC_ANGLE) <= tol(SEC_SNAP, handPointerType) ? TARGET_SEC_ANGLE : deg;
+      }
+      render();
+    });
+    function end(){
+      if(dragging !== handType) return;
+      dragging = null;
+      clockSvg.classList.remove('dragging');
+      groups[handType].classList.remove('active');
+
+      if(handType === 'hour' && angDist(state.hourAngle, TARGET_HOUR_ANGLE) <= tol(HOUR_SNAP, handPointerType)){
+        state.hourAngle = TARGET_HOUR_ANGLE;
+      }
+      if(handType === 'minute' && angDist(state.minuteAngle, TARGET_MIN_ANGLE) <= tol(MIN_SNAP, handPointerType)){
+        state.minuteAngle = TARGET_MIN_ANGLE;
+      }
+      if(handType === 'second' && angDist(state.secondAngle, TARGET_SEC_ANGLE) <= tol(SEC_SNAP, handPointerType)){
+        state.secondAngle = TARGET_SEC_ANGLE;
+      }
+      render();
+    }
+    hitEl.addEventListener('pointerup', end);
+    hitEl.addEventListener('pointercancel', end);
+  }
+
+  function doConfirm(){
+    if(confirmBtn.disabled) return;
+    card.classList.add('leaving');
+    setTimeout(()=>{
+      card.style.display = 'none';
+      toast.classList.add('show');
+    }, 320);
+  }
+
+  function reset(){
+    dragging = null;
+    state = randomStart();
+    buildNumbers();
+    card.classList.remove('leaving');
+    card.style.display = '';
+    void card.offsetWidth;
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = '';
+    toast.classList.remove('show');
+    render();
+  }
+
+  buildTicks();
+  attachHand('hour', document.querySelector('[data-hand="hour"]'));
+  attachHand('minute', document.querySelector('[data-hand="minute"]'));
+  attachHand('second', document.querySelector('[data-hand="second"]'));
+
+  confirmBtn.addEventListener('click', doConfirm);
+  restartBtn.addEventListener('click', reset);
+  undoBtn.addEventListener('click', reset);
+
+  reset();
+})();
+</script>
+</body>
+</html>

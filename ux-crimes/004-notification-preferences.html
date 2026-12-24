@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style>@font-face{font-family:'Unbounded';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/unbounded-latin-800-normal.woff2) format('woff2')}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Notification Preferences — Pick your peace</title>
+<style>
+  :root{
+    --card-bg: #1b1f2a;
+    --blue: #4d7dff;
+    --blue-dark: #6d94ff;
+    --ink: #f2f4f8;
+    --muted: #9aa2b1;
+    --field-border: #333a49;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overscroll-behavior:none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body{
+    position:relative;
+    min-height:100vh;
+    min-height:100dvh;
+    background:
+      radial-gradient(circle at 18% 28%, rgba(60,90,190,0.45), transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(80,60,180,0.32), transparent 40%),
+      radial-gradient(circle at 15% 85%, rgba(40,80,170,0.38), transparent 45%),
+      radial-gradient(circle at 90% 90%, rgba(60,70,160,0.32), transparent 40%),
+      linear-gradient(160deg, #0d1117 0%, #10131c 40%, #0a0d14 100%);
+    padding-bottom: 90px;
+  }
+  body::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(circle at 50% 35%, black 0%, transparent 65%);
+    pointer-events:none;
+  }
+
+  #stage{
+    position:relative;
+    z-index:5;
+    width:min(520px, 92vw);
+    margin: 0 auto;
+    padding-top: 56px;
+  }
+
+  .header{ text-align:center; }
+  .badge{
+    display:inline-block;
+    font-family: 'Unbounded', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:0.06em;
+    color: #ffffff;
+    background: #123a8f;
+    padding:7px 16px;
+    border-radius:999px;
+    border: 3px solid #000000;
+    box-shadow: 6px 6px 0 0 #000000;
+  }
+  h1{
+    margin: 14px 0 0;
+    font-family: 'Unbounded', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:28px;
+    font-weight:800;
+    color:#f5f7fb;
+    letter-spacing:-0.01em;
+    line-height:1.15;
+  }
+  .hint{
+    text-align:center;
+    margin-top:10px;
+    font-size:14px;
+    color:#a7aebc;
+    opacity:.85;
+    padding:0 8px;
+  }
+
+  .card{
+    position:relative;
+    margin-top: 32px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 3px solid #000000;
+    box-shadow: 6px 6px 0 0 #000000;
+    padding: 26px 24px 22px;
+    opacity:0;
+    transform: translateY(10px) scale(.98);
+    animation: cardIn .5s ease .15s forwards;
+  }
+  @keyframes cardIn{
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  .card.leaving{
+    transition: opacity .35s ease, transform .35s ease;
+    opacity:0;
+    transform: translateY(6px) scale(.98);
+  }
+
+  .question{
+    font-size:17px;
+    font-weight:600;
+    color:#e9ecf3;
+    margin:0 0 18px;
+    letter-spacing:-0.005em;
+  }
+
+  .options{
+    list-style:none;
+    margin:0; padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .option{
+    position:relative;
+  }
+  .option-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    border:1.5px solid var(--field-border);
+    background:#12151d;
+    border-radius:12px;
+    padding:14px 16px;
+    cursor:pointer;
+    transition: border-color .18s ease, background .18s ease, transform .12s ease;
+  }
+  .option-row:active{ transform: scale(.99); }
+  .option.flash .option-row{
+    border-color: var(--blue-dark);
+    background:#1a2033;
+  }
+  .option.selected .option-row{
+    border-color: var(--blue);
+    background:#161d33;
+  }
+  .radio{
+    position:relative;
+    flex:none;
+    width:22px; height:22px;
+    border-radius:50%;
+    border:2px solid #4a5164;
+    transition: border-color .18s ease;
+  }
+  .option.selected .radio{ border-color: var(--blue); }
+  .radio-dot{
+    position:absolute;
+    top:50%; left:50%;
+    width:11px; height:11px;
+    border-radius:50%;
+    background: var(--blue);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform .18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .option.selected .radio-dot{ transform: translate(-50%, -50%) scale(1); }
+  .option-label{
+    font-size:16px;
+    color:#dde1ea;
+    font-weight:500;
+  }
+  .option.selected .option-label{ color:#f2f4f8; }
+
+  .options.shuffling .option{
+    transition: transform .42s cubic-bezier(.3,.7,.25,1);
+  }
+
+  .error-msg{
+    margin: 16px 0 0;
+    font-size:13px;
+    font-weight:600;
+    line-height:1.45;
+    color:#ff6b6b;
+    opacity:0;
+    min-height: 38px; /* reserved space for up to ~2 lines, so the card stays put as messages change */
+    transition: opacity .2s ease;
+  }
+  .error-msg.show{
+    opacity:1;
+  }
+
+  .actions{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:22px;
+    margin-top:26px;
+  }
+  .save{
+    background: var(--blue);
+    color:#fff;
+    border:none;
+    font-size:16px; font-weight:600;
+    padding:12px 26px;
+    border-radius:999px;
+    cursor:pointer;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .save:hover{ background: var(--blue-dark); }
+  .save:active{ transform: scale(.97); }
+  .save:disabled{ opacity:.45; cursor:default; }
+  .save:disabled:hover{ background:var(--blue); }
+
+  .toast{
+    position:relative;
+    margin-top:18px;
+    background:#161a20;
+    color:#fff;
+    border-radius:14px;
+    padding:18px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    font-size:15px;
+    box-shadow: 0 18px 40px rgba(10,15,25,0.35);
+    opacity:0;
+    transform: translateY(8px);
+    transition: opacity .35s ease, transform .35s ease;
+    pointer-events:none;
+  }
+  .toast.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+  .toast .undo{
+    color:#8fb2ff;
+    font-weight:700;
+    cursor:pointer;
+    background:none;
+    border:none;
+    font-size:15px;
+    font-family:inherit;
+    flex:none;
+  }
+
+  .replay{
+    position:fixed;
+    bottom:22px; left:50%; transform:translateX(-50%);
+    background:rgba(20,24,34,0.75);
+    backdrop-filter: blur(6px);
+    border:1px solid rgba(255,255,255,0.12);
+    color:#dfe3ec;
+    font-size:13px;
+    font-weight:600;
+    padding:9px 18px;
+    border-radius:999px;
+    cursor:pointer;
+    z-index:60;
+  }
+
+  @media (max-width: 480px){
+    h1{ font-size: clamp(14px, 4.8vw, 22px); }
+    .card{ margin-top:22px; padding:20px 18px 18px; }
+    .option-row{ padding:13px 14px; }
+    .option-label{ font-size:15px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="header">
+    <span class="badge">UX CRIME #004</span>
+    <h1>Notification preferences</h1>
+    <p class="hint">Pick your preferred level of digital interruption</p>
+  </div>
+
+  <div class="card" id="card">
+    <p class="question">How frequently may we disturb your peace?</p>
+    <ul class="options" id="optionsList"></ul>
+    <p class="error-msg" id="errorMsg"></p>
+    <div class="actions">
+      <button class="save" id="saveBtn" disabled>Confirm</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastText">Preference set · Constantly, apparently</span>
+    <button class="undo" id="undoBtn">Undo</button>
+  </div>
+</div>
+
+<button class="replay" id="replayBtn">↻ Restart</button>
+
+<script>
+(function(){
+  const card = document.getElementById('card');
+  const list = document.getElementById('optionsList');
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  const errorMsg = document.getElementById('errorMsg');
+  const saveBtn = document.getElementById('saveBtn');
+  const undoBtn = document.getElementById('undoBtn');
+  const replayBtn = document.getElementById('replayBtn');
+
+  const LABELS = ['Never 🖕', 'Monthly 🤬', 'Weekly 😤', 'Daily 😚', 'Constantly, apparently ❤️'];
+  const TARGET = 'Constantly, apparently ❤️';
+  const WRONG_PICK_MESSAGES = [
+    "Hmm, that option must've been a typo. Fixed it for you.",
+    "Error 429: Too Many Boundaries.",
+    "Our system doesn't recognize 'leaving us alone' as a lifestyle.",
+    "That preference has been deprecated for your own good.",
+    "Weird — your finger slipped and landed on 'always'. Happens to everyone.",
+    "We took the liberty of upgrading your choice. You're welcome.",
+    "404: Peace and quiet not found.",
+    "Autocorrect strikes again! We meant Constantly, apparently.",
+    "Nice try. Loyalty like yours deserves more notifications, not fewer.",
+    "Plot twist: you secretly missed us. We can tell.",
+    "That setting is currently out of stock. Please enjoy this upgrade instead.",
+    "Our algorithm respectfully disagrees with your life choices.",
+    "Access denied: silence requires a premium subscription we haven't built yet.",
+    "Oops, gravity pulled your tap toward the good option.",
+    "We've simply decided you didn't mean that."
+  ];
+  let lastMsgIndex = -1;
+  function randomWrongPickMessage(){
+    let i;
+    do { i = Math.floor(Math.random()*WRONG_PICK_MESSAGES.length); }
+    while(WRONG_PICK_MESSAGES.length > 1 && i === lastMsgIndex);
+    lastMsgIndex = i;
+    return WRONG_PICK_MESSAGES[i];
+  }
+
+  let items = []; // { id, label, el, radioEl }
+  let shuffling = false;
+  let hasSelection = false;
+
+  function buildItems(){
+    list.innerHTML = '';
+    items = LABELS.map((label, i)=>{
+      const li = document.createElement('li');
+      li.className = 'option';
+      li.dataset.id = 'opt' + i;
+
+      const row = document.createElement('div');
+      row.className = 'option-row';
+
+      const radio = document.createElement('span');
+      radio.className = 'radio';
+      const dot = document.createElement('span');
+      dot.className = 'radio-dot';
+      radio.appendChild(dot);
+
+      const text = document.createElement('span');
+      text.className = 'option-label';
+      text.textContent = label;
+
+      row.appendChild(radio);
+      row.appendChild(text);
+      li.appendChild(row);
+      list.appendChild(li);
+
+      const item = { id: li.dataset.id, label, el: li };
+      row.addEventListener('click', ()=> handlePick(item));
+      return item;
+    });
+  }
+
+  function handlePick(item){
+    if(shuffling) return;
+    hideMessage();
+
+    // brief satisfying flash on whatever was actually tapped
+    item.el.classList.add('flash');
+    shuffling = true;
+
+    // the slot the person actually tapped — the target always lands here
+    const targetSlot = items.indexOf(item);
+    const wasTarget = item.label === TARGET;
+
+    setTimeout(()=>{
+      item.el.classList.remove('flash');
+      shuffle(targetSlot, wasTarget);
+    }, 200);
+  }
+
+  function shuffle(targetSlot, wasTarget){
+    // FLIP: record starting positions
+    const first = new Map();
+    items.forEach(it => first.set(it.id, it.el.getBoundingClientRect()));
+
+    const winner = items.find(it => it.label === TARGET);
+    const rest = items.filter(it => it.label !== TARGET);
+
+    // shuffle the remaining items among themselves (retry once if it didn't change)
+    for(let attempt=0; attempt<2; attempt++){
+      for(let i=rest.length-1; i>0; i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [rest[i], rest[j]] = [rest[j], rest[i]];
+      }
+      const changed = rest.some((it, i)=> it !== items.filter(x=>x.label!==TARGET)[i]);
+      if(changed || rest.length < 2) break;
+    }
+
+    // rebuild order: winner pinned at targetSlot, everyone else filling the remaining slots in order
+    const newOrder = new Array(items.length);
+    newOrder[targetSlot] = winner;
+    let ri = 0;
+    for(let i=0; i<newOrder.length; i++){
+      if(i === targetSlot) continue;
+      newOrder[i] = rest[ri++];
+    }
+    items = newOrder;
+
+    // reattach in new order
+    items.forEach(it => list.appendChild(it.el));
+
+    // clear any prior selection styling before re-measuring
+    items.forEach(it => it.el.classList.remove('selected'));
+
+    // FLIP: invert
+    items.forEach(it=>{
+      const last = it.el.getBoundingClientRect();
+      const f = first.get(it.id);
+      const dx = f.left - last.left;
+      const dy = f.top - last.top;
+      if(dx || dy){
+        it.el.style.transition = 'none';
+        it.el.style.transform = `translate(${dx}px, ${dy}px)`;
+      }
+    });
+
+    // force reflow, then play
+    void list.offsetWidth;
+    list.classList.add('shuffling');
+    items.forEach(it=>{
+      it.el.style.transition = '';
+      it.el.style.transform = '';
+    });
+
+    setTimeout(()=>{
+      list.classList.remove('shuffling');
+      winner.el.classList.add('selected');
+      hasSelection = true;
+      saveBtn.disabled = false;
+      shuffling = false;
+      if(wasTarget){
+        hideMessage();
+      } else {
+        showError(randomWrongPickMessage());
+      }
+    }, 440);
+  }
+
+  function hideMessage(){ errorMsg.classList.remove('show'); }
+
+  function showError(text){
+    errorMsg.textContent = text;
+    errorMsg.classList.add('show');
+  }
+
+  function reset(){
+    hasSelection = false;
+    shuffling = false;
+    saveBtn.disabled = true;
+    toast.classList.remove('show');
+    errorMsg.classList.remove('show');
+    card.classList.remove('leaving');
+    card.style.display = '';
+    card.style.opacity = 0;
+    void card.offsetWidth;
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = '';
+    buildItems();
+  }
+
+  function doSave(){
+    if(saveBtn.disabled || !hasSelection) return;
+    card.classList.add('leaving');
+    toastText.textContent = `Preference set · ${TARGET}`;
+    setTimeout(()=>{
+      card.style.display = 'none';
+      toast.classList.add('show');
+    }, 320);
+  }
+
+  saveBtn.addEventListener('click', doSave);
+  replayBtn.addEventListener('click', reset);
+  undoBtn.addEventListener('click', reset);
+
+  reset();
+})();
+</script>
+</body>
+</html>
+
+</body></html>
